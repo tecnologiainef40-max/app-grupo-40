@@ -318,9 +318,9 @@ create index registro_sesion_jugador_id_sesion_idx
 
 
 -- ---------------------------------------------------------------------
--- MEDICION_FATIGA  (NO esta en el diagrama: sustituye al atributo
---   Fatiga_Neuromuscular de REGISTRO_SESION_JUGADOR)
---   REGISTRO 1 --tiene-- n MEDICION, con MEDICION obligatoria (REGLA 4):
+-- MEDICION_FATIGA  (sustituye al antiguo atributo Fatiga_Neuromuscular
+--   de REGISTRO_SESION_JUGADOR)
+--   REGISTRO 1 --incluye-- n MEDICION, con MEDICION obligatoria (REGLA 4):
 --   toda medicion es de un registro; un registro puede tener 0, 1 o
 --   varias mediciones (p. ej. FAS y CMJ el mismo dia).
 --

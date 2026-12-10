@@ -51,8 +51,17 @@ del repositorio.
 
 ## Modelo de datos
 
-Diagrama: `docs/modelo-er.png`. SQL: `supabase/migraciones/001_tablas.sql`
-(tablas) y `002_seguridad.sql` (RLS y políticas).
+Diagrama: `docs/modelo-er.png`. SQL en `supabase/migraciones/`, ya
+aplicado en el proyecto Grupo-40:
+
+- `001_tablas.sql` — las 17 tablas.
+- `002_seguridad.sql` — RLS, políticas y funciones `crear_equipo` /
+  `unirse_a_equipo`.
+- `003_avisos_seguridad.sql` — mueve la parte con permisos especiales de
+  esas funciones al esquema `privado` (corrige el aviso 0029 de Supabase).
+
+Para cambiar la base de datos se añade una migración nueva (`004_...`);
+nunca se editan las que ya están aplicadas.
 
 **Planificación**
 
