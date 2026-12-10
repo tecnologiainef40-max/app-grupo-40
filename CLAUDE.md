@@ -44,6 +44,9 @@ del repositorio.
 
 ## Estructura de carpetas
 
+- `index.html` — la página: inicio de sesión, selector con las 17 tablas,
+  lista de registros y formulario para añadir uno. Todo en un archivo
+  (HTML + CSS + JavaScript), sin compilación.
 - `docs/` — documentación, incluido el modelo entidad-relación
   (`docs/modelo-er.png`), hecho por el grupo.
 - `supabase/migraciones/` — scripts SQL numerados que crean y modifican la
@@ -59,8 +62,11 @@ aplicado en el proyecto Grupo-40:
   `unirse_a_equipo`.
 - `003_avisos_seguridad.sql` — mueve la parte con permisos especiales de
   esas funciones al esquema `privado` (corrige el aviso 0029 de Supabase).
+- `004_permisos_tablas.sql` — da a `authenticated` permiso de tabla
+  (leer, crear, modificar, borrar); sin él, RLS no llega ni a aplicarse.
+  `anon` no tiene ninguno. Nadie tiene `TRUNCATE`.
 
-Para cambiar la base de datos se añade una migración nueva (`004_...`);
+Para cambiar la base de datos se añade una migración nueva (`005_...`);
 nunca se editan las que ya están aplicadas.
 
 **Planificación**
