@@ -10,6 +10,14 @@
 --   * Cada clave foránea dice qué pasa al borrar la fila a la que apunta
 --     (ON DELETE). Ver la explicación en el Pull Request / CLAUDE.md.
 --
+-- Paso del diagrama a tablas (reglas de los apuntes):
+--   * 1:n con el lado "n" obligatorio (REGLA 4): la clave del lado "1" va
+--     como clave foranea NOT NULL en la tabla del lado "n". Es el caso de
+--     todas las 1:n del diagrama, porque en todas habeis puesto la clave
+--     foranea (en rojo) dentro de la entidad "n".
+--   * 1:1 con un lado obligatorio (REGLA 2): EJERCICIO -> PISTA/GIMNASIO.
+--   * n:m (REGLA 6): tabla intermedia con las dos claves.
+--
 -- Orden: primero las tablas que no dependen de nadie, después las que
 -- apuntan a ellas (una clave foránea solo puede apuntar a una tabla que
 -- ya existe).
@@ -48,9 +56,9 @@ create table jugador (
   id_equipo              bigint not null
                            references equipo (id_equipo)
                            on delete restrict,
-  id_posicion            bigint
+  id_posicion            bigint not null
                            references posicion (id_posicion)
-                           on delete set null,
+                           on delete restrict,
   nombre                 text not null,
   fnac                   date,             -- fecha de nacimiento
   altura                 integer           -- en centimetros

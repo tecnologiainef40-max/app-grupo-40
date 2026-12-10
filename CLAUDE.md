@@ -86,7 +86,54 @@ Diagrama: `docs/modelo-er.png`. SQL: `supabase/migraciones/001_tablas.sql`
   (RPE individual, valoración, fatiga neuromuscular). Máximo un registro por
   jugador y sesión.
 
-Convenciones para la base de datos:
+### Cómo leer el diagrama EC y pasarlo a tablas
+
+**Grado** de una correspondencia (los números junto al rombo):
+
+- **1:1** — cada elemento se relaciona como máximo con uno de la otra entidad.
+- **1:n** — cada elemento de la 1ª se relaciona con varios de la 2ª, y cada
+  uno de la 2ª con un solo elemento de la 1ª.
+- **m:n** — cualquier elemento se relaciona con cualquiera de la otra.
+
+**Obligatoriedad** (el punto al final de la línea):
+
+> ⚠️ **Punto DENTRO de la entidad (dentro del rectángulo, junto a una
+> rayita vertical) = participación OBLIGATORIA.**
+> **Punto FUERA de la entidad (sobre la línea, antes del rectángulo) =
+> participación OPCIONAL.**
+
+Ejemplo: "Deportista •—participa en—|• Competición" significa que un
+deportista puede no participar en ninguna competición (opcional), pero en
+toda competición participa algún deportista (obligatorio).
+
+**Reglas para obtener las tablas** (correspondencias binarias):
+
+1. **1:1, las dos obligatorias** → una sola tabla; su clave puede ser
+   cualquiera de las dos.
+2. **1:1, una obligatoria y otra opcional** → dos tablas; la clave de la
+   entidad opcional va como atributo en la tabla de la obligatoria.
+3. **1:1, las dos opcionales** → tres tablas: una por entidad y otra para la
+   correspondencia, con las claves de ambas.
+4. **1:n, lado "n" obligatorio** → dos tablas; la clave del lado "1" va como
+   clave foránea (obligatoria, `not null`) en la tabla del lado "n".
+5. **1:n, lado "n" opcional** → tres tablas: una por entidad y otra para la
+   correspondencia, con las claves de ambas.
+6. **n:m** → tres tablas: una por entidad y otra intermedia con las claves
+   de ambas (y los atributos de la correspondencia).
+
+Cómo se ha aplicado en este proyecto:
+
+- Todas las 1:n del diagrama (tiene, planifica, compuesto por, asigna a,
+  sufre, genera, pertenece a) tienen la clave foránea dentro de la entidad
+  "n", así que siguen la **regla 4**: la clave foránea es `not null`.
+- "Clasifica en tipo" (ejercicio → pista / gimnasio) sigue la **regla 2**:
+  `ejercicio_pista` y `ejercicio_gimnasio` usan `id_ejercicio` como clave.
+- "Contiene", "va destinado a" y "se compone de" siguen la **regla 6**.
+- La obligatoriedad del lado "1" (por ejemplo, "todo equipo tiene al menos
+  un jugador") no se puede imponer solo con claves foráneas y no está
+  implementada: obligaría a crear equipo y jugadores a la vez.
+
+### Convenciones para la base de datos
 
 - Nombres de tablas y columnas **en español, en minúsculas y sin tildes**
   (por ejemplo `jugador`, `sesion`, `posicion`).
