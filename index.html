@@ -159,6 +159,9 @@
       },
       equipo: {
         titulo: 'Equipos',
+        ayuda: 'Al guardar, el equipo recibe un código de acceso (columna '
+          + 'codigo_acceso). Compártelo con los demás entrenadores del equipo '
+          + 'para que se unan. Quien crea el equipo ya es su entrenador.',
         rpc: 'crear_equipo',  // se crea con una funcion, no con insert
         campos: [
           { nombre: 'nombre', etiqueta: 'Nombre', tipo: 'texto', obligatorio: true },
@@ -168,6 +171,9 @@
       },
       entrenador_equipo: {
         titulo: 'Unirse a un equipo',
+        ayuda: 'Solo si OTRO entrenador ya ha creado el equipo: pídele su '
+          + 'código. Si eres el primero, no necesitas código: crea el equipo '
+          + 'en «Equipos».',
         rpc: 'unirse_a_equipo',
         campos: [
           { nombre: 'codigo', etiqueta: 'Código del equipo', tipo: 'texto', obligatorio: true },
@@ -176,10 +182,13 @@
       posicion: {
         titulo: 'Posiciones',
         campos: [
-          { nombre: 'nombre_posicion', etiqueta: 'Nombre', tipo: 'texto', obligatorio: true },
-          { nombre: 'descripcion_rol', etiqueta: 'Descripción del rol', tipo: 'textoLargo' },
+          { nombre: 'nombre_posicion', etiqueta: 'Posición', tipo: 'lista', obligatorio: true,
+            opciones: ['Central', 'Receptor', 'Líbero', 'Opuesto', 'Colocador'] },
           { nombre: 'requisitos_fisicos', etiqueta: 'Requisitos físicos', tipo: 'textoLargo' },
         ],
+        ocultarColumnas: ['descripcion_rol'],   // no se muestra en la lista
+        ayuda: 'Cada posición solo se puede añadir una vez y la comparten '
+          + 'todos los equipos. Si ya aparece en la lista, no hace falta añadirla.',
       },
       jugador: {
         titulo: 'Jugadores',
@@ -378,7 +387,8 @@
       }
 
       // Cabecera: los nombres de las columnas de la primera fila
-      const columnas = Object.keys(data[0]);
+      const ocultas = config.ocultarColumnas || [];
+      const columnas = Object.keys(data[0]).filter((col) => !ocultas.includes(col));
       const filaCabecera = crear('tr');
       columnas.forEach((col) => filaCabecera.append(crear('th', col)));
       tabla.append(filaCabecera);
@@ -404,6 +414,11 @@
       $('titulo-formulario').textContent = 'Añadir en: ' + config.titulo;
       const form = $('formulario');
       form.replaceChildren();
+      if (config.ayuda) {
+        const ayuda = crear('p', config.ayuda);
+        ayuda.className = 'ayuda';
+        form.append(ayuda);
+      }
 
       for (const campo of config.campos) {
         const id = 'campo-' + campo.nombre;
@@ -464,12 +479,12 @@
         else valores[campo.nombre] = bruto;
       }
 
-      let error;
+      let error, resultado;
       if (config.rpc) {
         // Las funciones reciben los datos con el prefijo p_ (p_nombre...)
         const parametros = {};
         for (const nombre in valores) parametros['p_' + nombre] = valores[nombre];
-        ({ error } = await db.rpc(config.rpc, parametros));
+        ({ data: resultado, error } = await db.rpc(config.rpc, parametros));
       } else {
         if (config.perfilPropio) valores.id_usuario = usuario.id;
         ({ error } = await db.from(tablaActual).insert(valores));
@@ -479,7 +494,15 @@
         mostrarMensaje('No se pudo guardar: ' + error.message, true);
         return;
       }
-      mostrarMensaje('Guardado correctamente.', false);
+      if (config.rpc === 'crear_equipo' && resultado) {
+        // crear_equipo devuelve el equipo nuevo, con su codigo de acceso
+        mostrarMensaje('Equipo creado. Su código de acceso es ' + resultado.codigo_acceso
+          + '. Compártelo con los demás entrenadores para que se unan en «Unirse a un equipo».', false);
+      } else if (config.rpc === 'unirse_a_equipo') {
+        mostrarMensaje('Te has unido al equipo. Ya puedes ver y editar sus datos.', false);
+      } else {
+        mostrarMensaje('Guardado correctamente.', false);
+      }
       await pintarFormulario();     // vacia el formulario
       await cargarRegistros();      // vuelve a leer para ver el nuevo
     }
