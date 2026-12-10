@@ -31,6 +31,17 @@ El objetivo es optimizar el rendimiento y prevenir lesiones.
   `supabase-js` se carga **desde un CDN** con una etiqueta `<script>`.
 - **Cloudflare Pages** para publicar la web.
 
+### Conexión a Supabase
+
+- Proyecto: `Grupo-40` (organización Grupo-40, región `eu-west-2`, Londres)
+- Project URL: `https://wbjngstysutfwvsqophe.supabase.co`
+- Publishable key: `sb_publishable_AnSbYuiXWvHoSUY1kUc1zw_PdGeFlJ8`
+
+Estas dos piezas **son públicas a propósito**: van en el JavaScript de la
+página y cualquiera puede verlas. Lo que protege los datos son las políticas
+RLS de cada tabla. La **secret key** no se anota aquí ni en ningún otro sitio
+del repositorio.
+
 ## Estructura de carpetas
 
 - `docs/` — documentación, incluido el modelo entidad-relación
