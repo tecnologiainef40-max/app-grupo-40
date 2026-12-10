@@ -1,11 +1,11 @@
-# CLAUDE.md — App del grupo 40
+# CLAUDE.md — VoleyPos (app del grupo 40)
 
 Este archivo le explica a Claude (y a cualquier persona que llegue nueva al
 proyecto) qué es esta app, cómo está construida y qué reglas hay que seguir.
 
 ## Qué es la app
 
-Una app para gestionar el **entrenamiento, la periodización y el control de
+**VoleyPos** es una app para gestionar el **entrenamiento, la periodización y el control de
 carga y fatiga** en uno o varios equipos de voleibol. Permite:
 
 - Organizar la planificación semanal en **microciclos**, **sesiones** y
