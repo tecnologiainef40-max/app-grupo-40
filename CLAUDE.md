@@ -71,8 +71,10 @@ aplicado en el proyecto Grupo-40:
 - `004_permisos_tablas.sql` — da a `authenticated` permiso de tabla
   (leer, crear, modificar, borrar); sin él, RLS no llega ni a aplicarse.
   `anon` no tiene ninguno. Nadie tiene `TRUNCATE`.
+- `005_posiciones.sql` — borra `posicion.descripcion_rol`, solo admite las
+  posiciones Central, Receptor, Líbero, Opuesto y Colocador, y las crea.
 
-Para cambiar la base de datos se añade una migración nueva (`005_...`);
+Para cambiar la base de datos se añade una migración nueva (`006_...`);
 nunca se editan las que ya están aplicadas.
 
 **Planificación**
@@ -95,7 +97,8 @@ nunca se editan las que ya están aplicadas.
 
 **Jugadores**
 
-- `posicion` — posiciones de juego y sus requisitos.
+- `posicion` — las 5 posiciones de juego (Central, Receptor, Líbero,
+  Opuesto, Colocador), ya creadas, y sus requisitos físicos.
 - `tarea_posicion` — a qué posiciones va destinada cada tarea
   (N:M "va destinado a").
 - `jugador` — identificado por su DNI; pertenece a un equipo y tiene una
