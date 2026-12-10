@@ -44,6 +44,9 @@ del repositorio.
 
 ## Estructura de carpetas
 
+- `index.html` — la página: inicio de sesión, selector con las 17 tablas,
+  lista de registros y formulario para añadir uno. Todo en un archivo
+  (HTML + CSS + JavaScript), sin compilación.
 - `docs/` — documentación, incluido el modelo entidad-relación
   (`docs/modelo-er.png`), hecho por el grupo.
 - `supabase/migraciones/` — scripts SQL numerados que crean y modifican la
