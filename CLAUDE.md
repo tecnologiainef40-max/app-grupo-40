@@ -129,9 +129,38 @@ Cómo se ha aplicado en este proyecto:
 - "Clasifica en tipo" (ejercicio → pista / gimnasio) sigue la **regla 2**:
   `ejercicio_pista` y `ejercicio_gimnasio` usan `id_ejercicio` como clave.
 - "Contiene", "va destinado a" y "se compone de" siguen la **regla 6**.
-- La obligatoriedad del lado "1" (por ejemplo, "todo equipo tiene al menos
-  un jugador") no se puede imponer solo con claves foráneas y no está
-  implementada: obligaría a crear equipo y jugadores a la vez.
+Obligatoriedades acordadas por el grupo:
+
+| Correspondencia | Entidad | Punto | Significado |
+|---|---|---|---|
+| tiene | EQUIPO | fuera | Puede haber equipos sin microciclos |
+| | MICROCICLO | dentro | Todo microciclo es de un equipo |
+| compuesto por | EQUIPO | fuera | Puede haber equipos sin jugadores |
+| | JUGADOR | dentro | Todo jugador pertenece a un equipo |
+| planifica | MICROCICLO | fuera | Puede haber microciclos sin sesiones |
+| | SESIÓN | dentro | Toda sesión está en un microciclo |
+| contiene | SESIÓN | fuera | Puede haber sesiones sin tareas |
+| | TAREA | fuera | Puede haber tareas sin usar (biblioteca) |
+| asigna a | JUGADOR | dentro | Todo jugador tiene una posición |
+| | POSICIÓN | fuera | Puede haber posiciones sin jugadores |
+| va destinado a | POSICIÓN | fuera | Puede haber posiciones sin tareas específicas |
+| | TAREA | fuera | Puede haber tareas generales, sin posición |
+| sufre | JUGADOR | fuera | Puede haber jugadores sin lesiones |
+| | LESIÓN | dentro | Toda lesión es de un jugador |
+| genera | JUGADOR | fuera | Puede haber jugadores sin registros |
+| | REGISTRO | dentro | Todo registro es de un jugador |
+| pertenece a | SESIÓN | fuera | Puede haber sesiones sin registros (futuras) |
+| | REGISTRO | dentro | Todo registro es de una sesión |
+| se compone de | TAREA | dentro | Toda tarea tiene al menos un ejercicio |
+| | EJERCICIO | fuera | Puede haber ejercicios sin usar (biblioteca) |
+| clasifica en tipo | EJERCICIO | fuera | No todo ejercicio es de pista / de gimnasio |
+| | EJERCICIO_PISTA / _GIMNASIO | dentro | Todo ejercicio de pista / gimnasio es un ejercicio |
+
+- Las obligatoriedades "dentro" de las 1:n y de las 1:1 se cumplen con las
+  claves foráneas `not null` (reglas 4 y 2).
+- **"Toda tarea tiene al menos un ejercicio"** no se puede imponer solo con
+  claves foráneas: obligaría a crear la tarea y su primer ejercicio a la
+  vez. Lo tiene que controlar la app (no guardar una tarea sin ejercicios).
 
 ### Convenciones para la base de datos
 
