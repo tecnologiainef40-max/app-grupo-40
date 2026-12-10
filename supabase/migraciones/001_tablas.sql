@@ -28,11 +28,35 @@
 -- EQUIPO
 -- ---------------------------------------------------------------------
 create table equipo (
-  id_equipo  bigint generated always as identity primary key,
-  nombre     text not null,
-  categoria  text,
-  temporada  text            -- por ejemplo '2026/27'
+  id_equipo     bigint generated always as identity primary key,
+  nombre        text not null,
+  categoria     text,
+  temporada     text,           -- por ejemplo '2026/27'
+  -- NO esta en el diagrama: codigo que los entrenadores usan para unirse
+  -- al equipo. Se genera solo (8 caracteres, p. ej. 'A3F09B1C').
+  codigo_acceso text not null unique
+                  default upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 8))
 );
+
+
+-- ---------------------------------------------------------------------
+-- ENTRENADOR_EQUIPO  (NO esta en el diagrama)
+--   Que usuario (entrenador) puede ver los datos de que equipo.
+--   Es una n:m (REGLA 6): un entrenador puede llevar varios equipos y un
+--   equipo puede tener varios entrenadores.
+--   auth.users es la tabla de usuarios que gestiona Supabase (login).
+-- ---------------------------------------------------------------------
+create table entrenador_equipo (
+  id_usuario uuid not null
+               references auth.users (id)
+               on delete cascade,
+  id_equipo  bigint not null
+               references equipo (id_equipo)
+               on delete cascade,
+  primary key (id_usuario, id_equipo)
+);
+
+create index entrenador_equipo_id_equipo_idx on entrenador_equipo (id_equipo);
 
 
 -- ---------------------------------------------------------------------

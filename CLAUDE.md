@@ -56,7 +56,8 @@ Diagrama: `docs/modelo-er.png`. SQL: `supabase/migraciones/001_tablas.sql`
 
 **Planificación**
 
-- `equipo` — cada equipo (nombre, categoría, temporada).
+- `equipo` — cada equipo (nombre, categoría, temporada) y su
+  `codigo_acceso` para que los entrenadores se unan.
 - `microciclo_planificacion` — una semana de planificación de un equipo
   (nº de semana, fase de periodización, objetivo, fechas). Equipo 1:N.
 - `sesion_de_entrenamiento` — una sesión dentro de un microciclo (fecha,
@@ -79,6 +80,12 @@ Diagrama: `docs/modelo-er.png`. SQL: `supabase/migraciones/001_tablas.sql`
 - `jugador` — identificado por su DNI; pertenece a un equipo y tiene una
   posición.
 - `lesion` — historial de lesiones de cada jugador (Jugador 1:N).
+
+**Acceso (no está en el diagrama)**
+
+- `entrenador_equipo` — qué usuario de Supabase (entrenador) lleva qué
+  equipo (n:m). Solo se rellena con las funciones `crear_equipo` y
+  `unirse_a_equipo`.
 
 **Respuesta a la sesión**
 
@@ -161,6 +168,24 @@ Obligatoriedades acordadas por el grupo:
 - **"Toda tarea tiene al menos un ejercicio"** no se puede imponer solo con
   claves foráneas: obligaría a crear la tarea y su primer ejercicio a la
   vez. Lo tiene que controlar la app (no guardar una tarea sin ejercicios).
+
+### Seguridad: cada entrenador ve solo sus equipos
+
+1. Un entrenador inicia sesión y crea un equipo con
+   `supabase.rpc('crear_equipo', { p_nombre: 'Senior A' })`. Queda como
+   entrenador del equipo, que recibe un `codigo_acceso` (8 caracteres).
+2. Comparte ese código con los demás entrenadores del equipo.
+3. Cada uno lo introduce con
+   `supabase.rpc('unirse_a_equipo', { p_codigo: 'A3F09B1C' })`.
+
+Las políticas RLS de `002_seguridad.sql` hacen el resto:
+
+- **Datos de un equipo** (equipo, jugadores, lesiones, microciclos,
+  sesiones, tareas de cada sesión y registros): solo los ven y editan los
+  entrenadores de ese equipo.
+- **Biblioteca común** (posiciones, tareas, ejercicios y sus relaciones):
+  la comparten todos los entrenadores con sesión.
+- **Sin sesión** (`anon`): no se ve nada.
 
 ### Convenciones para la base de datos
 
