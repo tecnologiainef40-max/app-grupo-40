@@ -120,6 +120,14 @@
     const SUPABASE_URL = 'https://wbjngstysutfwvsqophe.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_AnSbYuiXWvHoSUY1kUc1zw_PdGeFlJ8';
 
+    // Si llegamos desde el enlace del email de confirmacion y algo ha
+    // fallado, Supabase lo indica en la direccion de la pagina, por
+    // ejemplo: ...index.html#error=access_denied&error_code=otp_expired
+    // Lo leemos ANTES de crear el cliente y lo mostramos en la PARTE 11.
+    const datosDireccion = new URLSearchParams(
+      window.location.hash.slice(1) || window.location.search.slice(1));
+    const errorDelEnlace = datosDireccion.get('error_code') || datosDireccion.get('error');
+
     // "db" es nuestro cliente: con el hablamos con la base de datos.
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -494,12 +502,34 @@
 
     async function registrarse() {
       if (!$('form-login').reportValidity()) return;
+      // emailRedirectTo: a donde vuelve el enlace del email de
+      // confirmacion. Usamos la direccion de ESTA pagina (p. ej. la de
+      // Cloudflare Pages). Tiene que estar en "Redirect URLs" de Supabase.
+      // Si la pagina se abre como archivo (file://) no hay direccion web,
+      // asi que no lo indicamos y Supabase usa su "Site URL".
+      const opciones = {};
+      if (window.location.protocol.startsWith('http')) {
+        opciones.emailRedirectTo = window.location.origin + window.location.pathname;
+      }
       const { data, error } = await db.auth.signUp({
         email: $('email').value,
         password: $('password').value,
+        options: opciones,
       });
       if (error) mostrarMensaje('No se pudo crear la cuenta: ' + error.message, true);
       else if (!data.session) mostrarMensaje('Cuenta creada. Revisa tu email para confirmarla y después entra.', false);
+    }
+
+    // Traduce los errores que Supabase pone en la direccion al volver
+    // del enlace del email.
+    function explicarErrorDelEnlace(codigo) {
+      if (codigo === 'otp_expired') {
+        return 'El enlace del email ya se usó o ha caducado (cada enlace sirve '
+          + 'una sola vez). Si ya confirmaste tu cuenta, entra con tu email y '
+          + 'contraseña. Si no, pulsa «Crear cuenta» otra vez para recibir otro enlace.';
+      }
+      return 'El enlace del email no es válido (' + codigo + '). '
+        + 'Prueba a entrar con tu email y contraseña o pide un enlace nuevo.';
     }
 
     // Se ejecuta cada vez que cambia la sesion (entrar, salir, recargar)
@@ -539,6 +569,13 @@
     db.auth.onAuthStateChange((_evento, sesion) => {
       setTimeout(() => alCambiarSesion(sesion), 0);
     });
+
+    // Si venimos del email con un error, lo explicamos y limpiamos la
+    // direccion para que el error no vuelva a salir al recargar.
+    if (errorDelEnlace) {
+      mostrarMensaje(explicarErrorDelEnlace(errorDelEnlace), true);
+      history.replaceState(null, '', window.location.pathname);
+    }
   </script>
 </body>
 </html>

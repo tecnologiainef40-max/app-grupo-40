@@ -42,6 +42,12 @@ página y cualquiera puede verlas. Lo que protege los datos son las políticas
 RLS de cada tabla. La **secret key** no se anota aquí ni en ningún otro sitio
 del repositorio.
 
+En Supabase → Authentication → **URL Configuration**, la **Site URL** y las
+**Redirect URLs** deben ser la dirección de la web en Cloudflare Pages. Si
+no, el enlace del email de confirmación lleva a `localhost:3000`. La página
+pide a Supabase volver a ella misma (`emailRedirectTo`) y explica en español
+si el enlace ya se usó o caducó (cada enlace sirve una sola vez).
+
 ## Estructura de carpetas
 
 - `index.html` — la página: inicio de sesión, selector con las 17 tablas,
