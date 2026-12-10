@@ -90,8 +90,13 @@ Diagrama: `docs/modelo-er.png`. SQL: `supabase/migraciones/001_tablas.sql`
 **Respuesta a la sesión**
 
 - `registro_sesion_jugador` — lo que registra cada jugador tras cada sesión
-  (RPE individual, valoración, fatiga neuromuscular). Máximo un registro por
+  (RPE individual y valoración en texto libre). Máximo un registro por
   jugador y sesión.
+- `medicion_fatiga` (no está en el diagrama; sustituye al atributo
+  Fatiga_Neuromuscular) — mediciones de fatiga de cada registro, 1:N. Cada
+  una indica la prueba (`FAS`, `CMJ`, `LPT` o `IMTP`), qué se mide
+  (`variable`, p. ej. altura o RSI-mod), el `valor` y la `unidad`. La FAS
+  solo admite valores de 10 a 50.
 
 ### Cómo leer el diagrama EC y pasarlo a tablas
 

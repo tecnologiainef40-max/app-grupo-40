@@ -292,10 +292,43 @@ create table registro_sesion_jugador (
                          references sesion_de_entrenamiento (id_sesion)
                          on delete cascade,
   rpe_individual       numeric(3,1) check (rpe_individual between 0 and 10),
-  valoracion           text,
-  fatiga_neuromuscular numeric(6,2),
+  valoracion           text,          -- texto libre
   unique (dni_jugador, id_sesion)
 );
 
 create index registro_sesion_jugador_id_sesion_idx
   on registro_sesion_jugador (id_sesion);
+
+
+-- ---------------------------------------------------------------------
+-- MEDICION_FATIGA  (NO esta en el diagrama: sustituye al atributo
+--   Fatiga_Neuromuscular de REGISTRO_SESION_JUGADOR)
+--   REGISTRO 1 --tiene-- n MEDICION, con MEDICION obligatoria (REGLA 4):
+--   toda medicion es de un registro; un registro puede tener 0, 1 o
+--   varias mediciones (p. ej. FAS y CMJ el mismo dia).
+--
+--   Pruebas:
+--     FAS  - Escala de Evaluacion de la Fatiga: 10 items de 1 a 5,
+--            puntuacion total de 10 a 50.
+--     CMJ  - salto con contramovimiento (altura en cm, velocidad maxima
+--            o RSI-mod).
+--     LPT  - perdida de velocidad ante una misma carga.
+--     IMTP - fuerza isometrica maxima.
+--   "variable" dice que se ha medido (p. ej. 'altura', 'rsi_mod') y
+--   "unidad" en que (p. ej. 'puntos', 'cm', 'm/s', 'N').
+-- ---------------------------------------------------------------------
+create table medicion_fatiga (
+  id_medicion bigint generated always as identity primary key,
+  id_registro bigint not null
+                references registro_sesion_jugador (id_registro)
+                on delete cascade,
+  tipo_prueba text not null
+                check (tipo_prueba in ('FAS', 'CMJ', 'LPT', 'IMTP')),
+  variable    text,
+  valor       numeric(8,2) not null,
+  unidad      text,
+  -- La FAS siempre da entre 10 y 50 puntos
+  check (tipo_prueba <> 'FAS' or valor between 10 and 50)
+);
+
+create index medicion_fatiga_id_registro_idx on medicion_fatiga (id_registro);

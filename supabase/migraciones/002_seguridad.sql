@@ -19,7 +19,8 @@
 --
 -- Datos de un equipo (protegidos por equipo):
 --   equipo, entrenador_equipo, jugador, lesion, microciclo_planificacion,
---   sesion_de_entrenamiento, sesion_tarea, registro_sesion_jugador.
+--   sesion_de_entrenamiento, sesion_tarea, registro_sesion_jugador,
+--   medicion_fatiga.
 -- Biblioteca comun (compartida por todos los entrenadores con sesion):
 --   posicion, tarea_de_entrenamiento, tarea_posicion,
 --   ejercicio_de_entrenamiento, ejercicio_pista, ejercicio_gimnasio,
@@ -28,7 +29,7 @@
 
 
 -- ---------------------------------------------------------------------
--- 1) Activar RLS en las 15 tablas
+-- 1) Activar RLS en las 16 tablas
 -- ---------------------------------------------------------------------
 alter table equipo                     enable row level security;
 alter table entrenador_equipo          enable row level security;
@@ -45,6 +46,7 @@ alter table sesion_tarea               enable row level security;
 alter table tarea_posicion             enable row level security;
 alter table tarea_ejercicio            enable row level security;
 alter table registro_sesion_jugador    enable row level security;
+alter table medicion_fatiga            enable row level security;
 
 
 -- ---------------------------------------------------------------------
@@ -248,6 +250,23 @@ create policy "datos de su equipo" on registro_sesion_jugador
       join microciclo_planificacion m on m.id_microciclo = s.id_microciclo
       where s.id_sesion = registro_sesion_jugador.id_sesion
         and privado.es_entrenador_de(m.id_equipo)));
+
+
+-- MEDICION_FATIGA: a traves de registro -> jugador.
+create policy "datos de su equipo" on medicion_fatiga
+  for all to authenticated
+  using (exists (
+    select 1
+    from registro_sesion_jugador r
+    join jugador j on j.dni_jugador = r.dni_jugador
+    where r.id_registro = medicion_fatiga.id_registro
+      and privado.es_entrenador_de(j.id_equipo)))
+  with check (exists (
+    select 1
+    from registro_sesion_jugador r
+    join jugador j on j.dni_jugador = r.dni_jugador
+    where r.id_registro = medicion_fatiga.id_registro
+      and privado.es_entrenador_de(j.id_equipo)));
 
 
 -- ---------------------------------------------------------------------
