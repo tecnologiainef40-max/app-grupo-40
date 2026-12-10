@@ -32,23 +32,40 @@ create table equipo (
   nombre        text not null,
   categoria     text,
   temporada     text,           -- por ejemplo '2026/27'
-  -- NO esta en el diagrama: codigo que los entrenadores usan para unirse
-  -- al equipo. Se genera solo (8 caracteres, p. ej. 'A3F09B1C').
+  -- Codigo que los entrenadores usan para unirse al equipo. Se genera solo (8 caracteres, p. ej. 'A3F09B1C').
   codigo_acceso text not null unique
                   default upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 8))
 );
 
 
 -- ---------------------------------------------------------------------
--- ENTRENADOR_EQUIPO  (NO esta en el diagrama)
---   Que usuario (entrenador) puede ver los datos de que equipo.
---   Es una n:m (REGLA 6): un entrenador puede llevar varios equipos y un
---   equipo puede tener varios entrenadores.
---   auth.users es la tabla de usuarios que gestiona Supabase (login).
+-- ENTRENADOR
+--   Perfil de cada entrenador. Sus datos de acceso (email, contrasena)
+--   los guarda Supabase en auth.users; aqui solo va lo demas.
+--   USUARIO 1 --es-- 1 ENTRENADOR (REGLA 2): todo entrenador es un
+--   usuario, pero no todo usuario ha completado su perfil. Por eso
+--   id_usuario es a la vez clave primaria y clave foranea.
+-- ---------------------------------------------------------------------
+create table entrenador (
+  id_usuario uuid primary key
+               references auth.users (id)
+               on delete cascade,
+  nombre     text not null,
+  fnac       date,                 -- fecha de nacimiento
+  sexo       text
+               check (sexo in ('masculino', 'femenino', 'otro',
+                               'prefiero no decirlo'))
+);
+
+
+-- ---------------------------------------------------------------------
+-- ENTRENA  -> tabla ENTRENADOR_EQUIPO
+--   n:m (REGLA 6): un entrenador puede llevar varios equipos y un equipo
+--   puede tener varios entrenadores.
 -- ---------------------------------------------------------------------
 create table entrenador_equipo (
   id_usuario uuid not null
-               references auth.users (id)
+               references entrenador (id_usuario)
                on delete cascade,
   id_equipo  bigint not null
                references equipo (id_equipo)

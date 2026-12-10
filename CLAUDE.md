@@ -81,19 +81,21 @@ Diagrama: `docs/modelo-er.png`. SQL: `supabase/migraciones/001_tablas.sql`
   posición.
 - `lesion` — historial de lesiones de cada jugador (Jugador 1:N).
 
-**Acceso (no está en el diagrama)**
+**Entrenadores y acceso**
 
-- `entrenador_equipo` — qué usuario de Supabase (entrenador) lleva qué
-  equipo (n:m). Solo se rellena con las funciones `crear_equipo` y
-  `unirse_a_equipo`.
+- `entrenador` — perfil de cada entrenador: nombre, fecha de nacimiento y
+  sexo (`masculino`, `femenino`, `otro` o `prefiero no decirlo`). Su clave
+  `id_usuario` es el usuario de Supabase (`auth.users`), donde se guardan
+  el email y la contraseña.
+- `entrenador_equipo` — qué entrenador lleva qué equipo (N:M "entrena").
+  Solo se rellena con las funciones `crear_equipo` y `unirse_a_equipo`.
 
 **Respuesta a la sesión**
 
 - `registro_sesion_jugador` — lo que registra cada jugador tras cada sesión
   (RPE individual y valoración en texto libre). Máximo un registro por
   jugador y sesión.
-- `medicion_fatiga` (no está en el diagrama; sustituye al atributo
-  Fatiga_Neuromuscular) — mediciones de fatiga de cada registro, 1:N. Cada
+- `medicion_fatiga` — mediciones de fatiga de cada registro, 1:N. Cada
   una indica la prueba (`FAS`, `CMJ`, `LPT` o `IMTP`), qué se mide
   (`variable`, p. ej. altura o RSI-mod), el `valor` y la `unidad`. La FAS
   solo admite valores de 10 a 50.
@@ -136,11 +138,15 @@ toda competición participa algún deportista (obligatorio).
 Cómo se ha aplicado en este proyecto:
 
 - Todas las 1:n del diagrama (tiene, planifica, compuesto por, asigna a,
-  sufre, genera, pertenece a) tienen la clave foránea dentro de la entidad
+  sufre, genera, pertenece a, incluye) tienen la clave foránea dentro de la entidad
   "n", así que siguen la **regla 4**: la clave foránea es `not null`.
 - "Clasifica en tipo" (ejercicio → pista / gimnasio) sigue la **regla 2**:
   `ejercicio_pista` y `ejercicio_gimnasio` usan `id_ejercicio` como clave.
-- "Contiene", "va destinado a" y "se compone de" siguen la **regla 6**.
+- "Contiene", "va destinado a", "se compone de" y "entrena" siguen la
+  **regla 6**.
+- `entrenador` usa como clave el usuario de Supabase (regla 2: todo
+  entrenador es un usuario, pero no todo usuario tiene perfil).
+
 Obligatoriedades acordadas por el grupo:
 
 | Correspondencia | Entidad | Punto | Significado |
@@ -167,6 +173,10 @@ Obligatoriedades acordadas por el grupo:
 | | EJERCICIO | fuera | Puede haber ejercicios sin usar (biblioteca) |
 | clasifica en tipo | EJERCICIO | fuera | No todo ejercicio es de pista / de gimnasio |
 | | EJERCICIO_PISTA / _GIMNASIO | dentro | Todo ejercicio de pista / gimnasio es un ejercicio |
+| incluye | REGISTRO | fuera | Puede haber registros sin mediciones de fatiga |
+| | MEDICIÓN_FATIGA | dentro | Toda medición es de un registro |
+| entrena | EQUIPO | fuera | Puede haber equipos sin entrenador |
+| | ENTRENADOR | fuera | Puede haber entrenadores sin equipo (todavía) |
 
 - Las obligatoriedades "dentro" de las 1:n y de las 1:1 se cumplen con las
   claves foráneas `not null` (reglas 4 y 2).
@@ -176,7 +186,9 @@ Obligatoriedades acordadas por el grupo:
 
 ### Seguridad: cada entrenador ve solo sus equipos
 
-1. Un entrenador inicia sesión y crea un equipo con
+0. El entrenador inicia sesión y rellena su perfil en la tabla
+   `entrenador` (sin perfil no puede crear ni unirse a equipos).
+1. Crea un equipo con
    `supabase.rpc('crear_equipo', { p_nombre: 'Senior A' })`. Queda como
    entrenador del equipo, que recibe un `codigo_acceso` (8 caracteres).
 2. Comparte ese código con los demás entrenadores del equipo.
@@ -185,8 +197,10 @@ Obligatoriedades acordadas por el grupo:
 
 Las políticas RLS de `002_seguridad.sql` hacen el resto:
 
+- **Perfil** (`entrenador`): cada uno crea y edita solo el suyo, y ve el
+  de los entrenadores de sus equipos.
 - **Datos de un equipo** (equipo, jugadores, lesiones, microciclos,
-  sesiones, tareas de cada sesión y registros): solo los ven y editan los
+  sesiones, tareas de cada sesión, registros y mediciones de fatiga): solo los ven y editan los
   entrenadores de ese equipo.
 - **Biblioteca común** (posiciones, tareas, ejercicios y sus relaciones):
   la comparten todos los entrenadores con sesión.

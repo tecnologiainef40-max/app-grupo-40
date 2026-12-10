@@ -11,12 +11,15 @@
 --   * Ninguna politica es para "anon": sin sesion no se ve nada.
 --
 -- Idea general: CADA ENTRENADOR SOLO VE LOS DATOS DE SUS EQUIPOS.
+--   0. El usuario inicia sesion y rellena su perfil (tabla entrenador).
 --   1. Un entrenador crea un equipo con crear_equipo(...). Queda como
 --      entrenador de ese equipo y el equipo recibe un codigo_acceso.
 --   2. Comparte el codigo con los otros entrenadores del equipo.
 --   3. Cada uno lo introduce con unirse_a_equipo('CODIGO') y desde ese
 --      momento ve y edita los datos de ese equipo (y solo de ese).
 --
+-- Perfil del entrenador: cada uno edita el suyo y ve el de los
+--   entrenadores de sus equipos.
 -- Datos de un equipo (protegidos por equipo):
 --   equipo, entrenador_equipo, jugador, lesion, microciclo_planificacion,
 --   sesion_de_entrenamiento, sesion_tarea, registro_sesion_jugador,
@@ -29,9 +32,10 @@
 
 
 -- ---------------------------------------------------------------------
--- 1) Activar RLS en las 16 tablas
+-- 1) Activar RLS en las 17 tablas
 -- ---------------------------------------------------------------------
 alter table equipo                     enable row level security;
+alter table entrenador                 enable row level security;
 alter table entrenador_equipo          enable row level security;
 alter table posicion                   enable row level security;
 alter table jugador                    enable row level security;
@@ -101,6 +105,11 @@ begin
     raise exception 'Tienes que iniciar sesion';
   end if;
 
+  if not exists (select 1 from public.entrenador
+                 where id_usuario = (select auth.uid())) then
+    raise exception 'Primero completa tu perfil de entrenador';
+  end if;
+
   insert into public.equipo (nombre, categoria, temporada)
   values (p_nombre, p_categoria, p_temporada)
   returning * into nuevo;
@@ -125,6 +134,11 @@ declare
 begin
   if (select auth.uid()) is null then
     raise exception 'Tienes que iniciar sesion';
+  end if;
+
+  if not exists (select 1 from public.entrenador
+                 where id_usuario = (select auth.uid())) then
+    raise exception 'Primero completa tu perfil de entrenador';
   end if;
 
   select id_equipo into v_id_equipo
@@ -156,6 +170,27 @@ grant  execute on function public.unirse_a_equipo(text)          to authenticate
 --    using       -> que filas puede ver / modificar / borrar
 --    with check  -> que filas puede crear o dejar tras modificar
 -- ---------------------------------------------------------------------
+
+-- ENTRENADOR: cada uno crea, modifica y borra solo su perfil, y puede
+-- ver el suyo y el de los entrenadores de sus equipos.
+create policy "entrenador ve su perfil y el de sus companeros" on entrenador
+  for select to authenticated
+  using (
+    id_usuario = (select auth.uid())
+    or exists (
+      select 1 from entrenador_equipo ee
+      where ee.id_usuario = entrenador.id_usuario
+        and privado.es_entrenador_de(ee.id_equipo)));
+create policy "entrenador crea su perfil" on entrenador
+  for insert to authenticated
+  with check (id_usuario = (select auth.uid()));
+create policy "entrenador modifica su perfil" on entrenador
+  for update to authenticated
+  using (id_usuario = (select auth.uid()))
+  with check (id_usuario = (select auth.uid()));
+create policy "entrenador borra su perfil" on entrenador
+  for delete to authenticated
+  using (id_usuario = (select auth.uid()));
 
 -- EQUIPO: ve, modifica y borra solo sus equipos.
 -- No hay politica de insert: los equipos se crean con crear_equipo().
