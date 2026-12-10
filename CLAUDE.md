@@ -51,7 +51,40 @@ del repositorio.
 
 ## Modelo de datos
 
-_Pendiente: se completará a partir de `docs/modelo-er.png`._
+Diagrama: `docs/modelo-er.png`. SQL: `supabase/migraciones/001_tablas.sql`
+(tablas) y `002_seguridad.sql` (RLS y políticas).
+
+**Planificación**
+
+- `equipo` — cada equipo (nombre, categoría, temporada).
+- `microciclo_planificacion` — una semana de planificación de un equipo
+  (nº de semana, fase de periodización, objetivo, fechas). Equipo 1:N.
+- `sesion_de_entrenamiento` — una sesión dentro de un microciclo (fecha,
+  hora, duración, objetivo, intensidad). Microciclo 1:N.
+- `tarea_de_entrenamiento` — catálogo de tareas reutilizables.
+- `sesion_tarea` — qué tareas tiene cada sesión, con orden, duración,
+  series, repeticiones, carga y RPE esperado (N:M "contiene").
+- `ejercicio_de_entrenamiento` — catálogo de ejercicios, con dos subtipos
+  1:1: `ejercicio_pista` (nº jugadores, espacio, acción táctica) y
+  `ejercicio_gimnasio` (grupo muscular, %1RM, carácter del esfuerzo,
+  vector de fuerza).
+- `tarea_ejercicio` — de qué ejercicios se compone cada tarea, con series y
+  repeticiones (N:M "se compone de").
+
+**Jugadores**
+
+- `posicion` — posiciones de juego y sus requisitos.
+- `tarea_posicion` — a qué posiciones va destinada cada tarea
+  (N:M "va destinado a").
+- `jugador` — identificado por su DNI; pertenece a un equipo y tiene una
+  posición.
+- `lesion` — historial de lesiones de cada jugador (Jugador 1:N).
+
+**Respuesta a la sesión**
+
+- `registro_sesion_jugador` — lo que registra cada jugador tras cada sesión
+  (RPE individual, valoración, fatiga neuromuscular). Máximo un registro por
+  jugador y sesión.
 
 Convenciones para la base de datos:
 
