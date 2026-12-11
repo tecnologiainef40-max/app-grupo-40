@@ -167,6 +167,16 @@
       font-size: 0.9rem;
     }
     .explicacion-prueba p { margin: 0 0 0.4rem; }
+    .explicacion-prueba ul { margin: 0.4rem 0; padding-left: 1.4rem; }
+    .como-variable {
+      grid-column: 1 / -1;
+      margin: 0.4rem 0 0;
+      padding: 0.6rem 0.8rem;
+      background: #fff7e6;
+      border-left: 4px solid #f59e0b;
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
     .explicacion-prueba summary { cursor: pointer; font-weight: 600; color: var(--color); }
     .explicacion-prueba ol { margin: 0.4rem 0; padding-left: 1.4rem; }
     .explicacion-prueba li { margin: 0.2rem 0; }
@@ -574,7 +584,12 @@
         explicacion: 'Cuestionario SUBJETIVO: 10 preguntas sobre cómo se siente '
           + 'el jugador, cada una puntuada de 1 (nunca) a 5 (siempre). En «Valor» '
           + 'pon la suma de las 10 respuestas (de 10 a 50). Cuanto más alta, más fatiga.',
-        variables: [{ variable: 'puntuación total', unidad: 'puntos' }],
+        variables: [
+          { variable: 'puntuación total', unidad: 'puntos',
+            como: 'Suma de las 10 respuestas, con las preguntas 4 y 10 puntuadas '
+              + 'al revés. Ejemplo: si las respuestas ya corregidas son 2, 3, 1, '
+              + '2, 3, 2, 2, 1, 3, 2, el total es 21. Siempre sale entre 10 y 50.' },
+        ],
         // Pasos para hacer la prueba al jugador
         protocolo: [
           'Pásalo siempre en el mismo momento (por ejemplo, antes de entrenar) '
@@ -610,9 +625,23 @@
           + 'fuerza, o con una app de móvil. Haz 2-3 saltos y apunta el mejor o la '
           + 'media. Si salta menos de lo habitual, hay fatiga.',
         variables: [
-          { variable: 'altura', unidad: 'cm' },
-          { variable: 'RSI-mod', unidad: 'm/s' },
-          { variable: 'potencia pico', unidad: 'W' },
+          { variable: 'altura', unidad: 'cm',
+            como: 'La calcula el aparato. Con plataforma de contacto o app de móvil, '
+              + 'a partir del TIEMPO DE VUELO (lo que pasa en el aire): altura = '
+              + '9,81 × tiempo² ÷ 8. Ejemplo: 0,53 s en el aire → 0,34 m = 34 cm. '
+              + 'En la app se marca en el vídeo el fotograma en que despega y el '
+              + 'que aterriza. Con plataforma de fuerza, se calcula con la '
+              + 'velocidad a la que despega.' },
+          { variable: 'RSI-mod', unidad: 'm/s',
+            como: 'Altura del salto EN METROS dividida entre el TIEMPO HASTA '
+              + 'DESPEGAR, en segundos (desde que empieza a bajar hasta que los '
+              + 'pies dejan el suelo). Ejemplo: 0,34 m ÷ 0,80 s = 0,43. Necesita una '
+              + 'plataforma de fuerza, que mide ese tiempo; la mayoría lo da directamente.' },
+          { variable: 'potencia pico', unidad: 'W',
+            como: 'La potencia más alta durante el impulso (fuerza × velocidad en '
+              + 'cada instante). La da la plataforma de fuerza. Sin plataforma se '
+              + 'puede ESTIMAR con la fórmula de Sayers: 60,7 × altura (cm) + 45,3 × '
+              + 'peso del jugador (kg) − 2055. Ejemplo: 34 cm y 75 kg → unos 3406 W.' },
         ],
         protocolo: [
           'Calentamiento corto y siempre igual: 5-10 min de movilidad y 2-3 '
@@ -637,9 +666,19 @@
           + 'el peso en «Variable» (p. ej. «velocidad media sentadilla 60 kg»). Si '
           + 'mueve el mismo peso más despacio de lo habitual, hay fatiga.',
         variables: [
-          { variable: 'velocidad media', unidad: 'm/s' },
-          { variable: 'velocidad pico', unidad: 'm/s' },
-          { variable: 'potencia media', unidad: 'W' },
+          { variable: 'velocidad media', unidad: 'm/s',
+            como: 'El transductor mide cuánto sube la barra y cuánto tarda. '
+              + 'Velocidad media = recorrido de la subida ÷ tiempo de la subida. '
+              + 'Ejemplo: 0,50 m en 0,62 s → 0,81 m/s. La app la calcula sola en '
+              + 'cada repetición; apunta la mejor o la media de las repeticiones.' },
+          { variable: 'velocidad pico', unidad: 'm/s',
+            como: 'La velocidad más alta que alcanza la barra en un instante de la '
+              + 'subida. La da directamente la app del transductor. Siempre es '
+              + 'mayor que la velocidad media de esa misma repetición.' },
+          { variable: 'potencia media', unidad: 'W',
+            como: 'Fuerza × velocidad media de la subida. La app la calcula si le '
+              + 'indicas el peso de la barra. De forma aproximada: peso (kg) × 9,81 '
+              + '× velocidad media. Ejemplo: 60 kg a 0,81 m/s → unos 477 W.' },
         ],
         protocolo: [
           'Calentamiento general y 1-2 series suaves del ejercicio con poco peso.',
@@ -662,9 +701,18 @@
           + '3-5 segundos (isométrico: hace fuerza sin que haya movimiento). Si '
           + 'aplica menos fuerza, o la alcanza más lento, que lo habitual, hay fatiga.',
         variables: [
-          { variable: 'fuerza pico', unidad: 'N' },
-          { variable: 'fuerza pico relativa', unidad: 'N/kg' },
-          { variable: 'RFD (tasa de desarrollo de la fuerza)', unidad: 'N/s' },
+          { variable: 'fuerza pico', unidad: 'N',
+            como: 'La fuerza más alta que marca la plataforma durante el tirón. '
+              + 'Ojo: incluye el peso del jugador. Algunos programas lo restan '
+              + '(«fuerza pico neta»): elegid una de las dos y usad siempre la misma.' },
+          { variable: 'fuerza pico relativa', unidad: 'N/kg',
+            como: 'Fuerza pico dividida entre el peso del jugador en kg. Sirve para '
+              + 'comparar jugadores de distinto peso. Ejemplo: 2500 N ÷ 75 kg = 33,3 N/kg.' },
+          { variable: 'RFD (tasa de desarrollo de la fuerza)', unidad: 'N/s',
+            como: 'Cuánto sube la fuerza por segundo al principio del tirón: '
+              + '(fuerza a los 200 ms − fuerza al empezar) ÷ 0,2 s. Ejemplo: de 800 N '
+              + 'a 1800 N en 0,2 s → 5000 N/s. Lo calcula el programa de la '
+              + 'plataforma; usad siempre la misma ventana (0-100 o 0-200 ms).' },
         ],
         protocolo: [
           'Calentamiento general y 2-3 tirones suaves de 3 segundos, cada uno '
@@ -927,6 +975,15 @@
         datos.preguntas.forEach((pregunta) => listaPreguntas.append(crear('li', pregunta)));
         pasos.append(listaPreguntas);
       }
+      // Como se mide cada variable de la prueba
+      pasos.append(crear('p', 'Cómo se mide cada variable:'));
+      const listaVariables = crear('ul');
+      datos.variables.forEach((v) => {
+        const elemento = crear('li');
+        elemento.append(crear('b', v.variable + ' (' + v.unidad + '): '), v.como);
+        listaVariables.append(elemento);
+      });
+      pasos.append(listaVariables);
       const consejos = crear('p', CONSEJOS_PRUEBAS);
       consejos.className = 'consejo';
       pasos.append(consejos);
@@ -942,6 +999,21 @@
       const explicacion = crear('div');
       explicacion.className = 'explicacion-prueba oculto';
       form.querySelector('.botones').before(explicacion);
+
+      // Linea que explica como medir la variable elegida (encima de la caja)
+      const comoVariable = crear('p');
+      comoVariable.className = 'como-variable oculto';
+      explicacion.before(comoVariable);
+      function actualizarComoVariable() {
+        const datos = PRUEBAS_FATIGA[prueba.value];
+        const conocida = datos && datos.variables.find((v) => v.variable === variable.value);
+        comoVariable.classList.toggle('oculto', !conocida);
+        if (!conocida) return;
+        comoVariable.replaceChildren(
+          crear('b', 'Cómo medir «' + conocida.variable + '» (' + conocida.unidad + '): '),
+          conocida.como);
+      }
+      variable.addEventListener('input', actualizarComoVariable);
 
       // Listas de sugerencias para "Variable" y "Unidad"
       const listaVariables = crear('datalist');
@@ -977,12 +1049,14 @@
           unidad.value = datos.variables[0].unidad;
         }
       });
+      prueba.addEventListener('change', actualizarComoVariable);
 
       // Al elegir una variable conocida, se pone sola su unidad
       variable.addEventListener('change', () => {
         const datos = PRUEBAS_FATIGA[prueba.value];
         const conocida = datos && datos.variables.find((v) => v.variable === variable.value);
         if (conocida) unidad.value = conocida.unidad;
+        actualizarComoVariable();
       });
     }
 
