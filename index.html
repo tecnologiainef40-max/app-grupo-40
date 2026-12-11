@@ -529,7 +529,15 @@
               formato: (r) => (r.jugador?.nombre ?? '') + ' (' + r.dni_jugador + ') · '
                 + (r.sesion_de_entrenamiento?.fecha ?? '') } },
           { nombre: 'tipo_prueba', etiqueta: 'Prueba', tipo: 'lista', obligatorio: true,
-            opciones: ['FAS', 'CMJ', 'LPT', 'IMTP'] },
+            opciones: ['FAS', 'CMJ', 'LPT', 'IMTP'],
+            // Lo que se VE al lado de cada abreviatura. En la base de datos
+            // se sigue guardando solo la abreviatura (FAS, CMJ...).
+            nombres: {
+              FAS: 'Escala de evaluación de la fatiga',
+              CMJ: 'Salto con contramovimiento',
+              LPT: 'Transductor lineal de posición',
+              IMTP: 'Tirón isométrico a medio muslo',
+            } },
           { nombre: 'variable', etiqueta: 'Variable (p. ej. altura, rsi_mod)', tipo: 'texto' },
           { nombre: 'valor', etiqueta: 'Valor (FAS: 10-50)', tipo: 'numero', obligatorio: true },
           { nombre: 'unidad', etiqueta: 'Unidad (p. ej. puntos, cm)', tipo: 'texto' },
@@ -571,6 +579,12 @@
     // db.from('tabla').select('*') pide todas las columnas. Gracias a
     // RLS, Supabase solo devuelve las filas que este usuario puede ver.
     // ===============================================================
+    // Texto de una opcion de lista fija: "CMJ (Salto con contramovimiento)"
+    // si el campo tiene "nombres"; si no, la opcion tal cual.
+    function textoDeOpcion(campo, op) {
+      return campo.nombres && campo.nombres[op] ? op + ' (' + campo.nombres[op] + ')' : op;
+    }
+
     // Texto que se ve para una fila de otra tabla (ref): su "formato"
     // si lo tiene (p. ej. "Semana 3 · Senior A") o su columna "texto".
     function textoDeRef(ref, fila) {
@@ -603,9 +617,13 @@
           ? campo.etiqueta.replace(/\s*\((p\. ej\.|FAS:|0-)[^)]*\)/, '')
           : columna;
         const apuntada = fila['ref_' + columna];
-        resultado[titulo] = campo && campo.tipo === 'ref' && apuntada
-          ? textoDeRef(campo.ref, apuntada)
-          : fila[columna];
+        if (campo && campo.tipo === 'ref' && apuntada) {
+          resultado[titulo] = textoDeRef(campo.ref, apuntada);
+        } else if (campo && campo.tipo === 'lista' && fila[columna] != null) {
+          resultado[titulo] = textoDeOpcion(campo, fila[columna]);
+        } else {
+          resultado[titulo] = fila[columna];
+        }
         // Si el ref lo pide ("columnaValor"), se anade otra columna con el
         // valor guardado. Asi en Lesiones sale "Jugador" y tambien "DNI",
         // para distinguir a dos jugadores que se llamen igual.
@@ -698,7 +716,8 @@
             entrada = crear('select');
             entrada.append(new Option('— elige —', ''));
             if (campo.tipo === 'lista') {
-              campo.opciones.forEach((op) => entrada.append(new Option(op, op)));
+              campo.opciones.forEach((op) =>
+                entrada.append(new Option(textoDeOpcion(campo, op), op)));
             } else {
               const { tabla, valor, texto, consulta } = campo.ref;
               const { data, error } = await db.from(tabla).select(valor + ',' + (consulta || texto));
