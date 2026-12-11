@@ -478,7 +478,18 @@
           { nombre: 'id_equipo', etiqueta: 'Equipo', tipo: 'ref', obligatorio: true,
             ref: { tabla: 'equipo', valor: 'id_equipo', texto: 'nombre' } },
           { nombre: 'num_semana', etiqueta: 'Nº de semana', tipo: 'numero', obligatorio: true },
-          { nombre: 'fase_periodizacion', etiqueta: 'Fase de periodización', tipo: 'texto' },
+          // Fases del macrociclo (modelo clasico de periodizacion). Se guarda
+          // el nombre corto; entre parentesis se VE a que corresponde.
+          { nombre: 'fase_periodizacion', etiqueta: 'Fase de periodización', tipo: 'lista',
+            opciones: ['Preparatorio general', 'Preparatorio específico',
+              'Precompetitivo', 'Competitivo', 'Transición'],
+            nombres: {
+              'Preparatorio general': 'pretemporada: base física general',
+              'Preparatorio específico': 'pretemporada: trabajo específico de voleibol',
+              'Precompetitivo': 'amistosos y puesta a punto antes de la liga',
+              'Competitivo': 'temporada de partidos',
+              'Transición': 'descanso activo al acabar la temporada',
+            } },
           { nombre: 'objetivo_principal', etiqueta: 'Objetivo principal', tipo: 'texto' },
           { nombre: 'fecha_inicio', etiqueta: 'Fecha de inicio', tipo: 'fecha', obligatorio: true },
           { nombre: 'fecha_fin', etiqueta: 'Fecha de fin', tipo: 'fecha', obligatorio: true },
@@ -1183,7 +1194,7 @@
 
       // 1) Los microciclos que puede ver este entrenador
       const { data: microciclos, error } = await db.from('microciclo_planificacion')
-        .select('id_microciclo, num_semana, fecha_inicio, fecha_fin, equipo(nombre)')
+        .select('id_microciclo, num_semana, fase_periodizacion, fecha_inicio, fecha_fin, equipo(nombre)')
         .order('fecha_inicio', { ascending: false });
       if (error) {
         seccion.append(crear('p', 'No se pudieron cargar los microciclos: ' + error.message));
@@ -1210,6 +1221,7 @@
       selector.id = 'selector-semana';
       microciclos.forEach((m) => selector.append(new Option(
         'Semana ' + m.num_semana + ' · ' + (m.equipo?.nombre ?? '')
+          + (m.fase_periodizacion ? ' · ' + m.fase_periodizacion : '')
           + ' (' + m.fecha_inicio + ' a ' + m.fecha_fin + ')', m.id_microciclo)));
       selector.value = semanaElegida;
       selector.addEventListener('change', async () => {
