@@ -168,6 +168,7 @@
     }
     .explicacion-prueba p { margin: 0 0 0.4rem; }
     .explicacion-prueba ul { margin: 0.4rem 0; padding-left: 1.4rem; }
+    #selector-variable + input { margin-top: 0.4rem; }
     .como-variable {
       grid-column: 1 / -1;
       margin: 0.4rem 0 0;
@@ -955,9 +956,9 @@
 
     // ===============================================================
     // PARTE 8b: AYUDA DEL FORMULARIO DE FATIGA
-    // Al elegir una prueba: explica como se mide y propone sus variables
-    // y unidades. Las propuestas usan un <datalist>: una lista de
-    // sugerencias que aparece al escribir, pero se puede poner otra cosa.
+    // Al elegir una prueba: explica como se mide y ofrece sus variables en
+    // un desplegable (con "Otra (escribir)" para poner una propia); la
+    // unidad se pone sola al elegir la variable.
     // ===============================================================
     // Rellena la caja de explicacion: resumen, pasos para hacer la prueba
     // (en un desplegable <details> que se abre al pulsarlo), las preguntas
@@ -992,8 +993,19 @@
 
     function prepararFormularioFatiga(form) {
       const prueba = form.elements.tipo_prueba;
-      const variable = form.elements.variable;
+      const variable = form.elements.variable;   // casilla de texto (la que se guarda)
       const unidad = form.elements.unidad;
+      const OTRA = '__otra__';                    // opcion "Otra (escribir)"
+
+      // Desplegable para elegir la variable. Se puede cambiar cuantas veces
+      // se quiera. Lo que se guarda sigue siendo la casilla de texto
+      // "variable": el desplegable solo la rellena. Con "Otra (escribir)"
+      // aparece la casilla para escribir una variable propia.
+      const selectorVariable = crear('select');
+      selectorVariable.id = 'selector-variable';
+      variable.before(selectorVariable);
+      form.querySelector('label[for="' + variable.id + '"]').htmlFor = selectorVariable.id;
+      variable.placeholder = 'Escribe la variable';
 
       // Caja donde se explica la prueba elegida (debajo de los campos)
       const explicacion = crear('div');
@@ -1013,51 +1025,68 @@
           crear('b', 'Cómo medir «' + conocida.variable + '» (' + conocida.unidad + '): '),
           conocida.como);
       }
-      variable.addEventListener('input', actualizarComoVariable);
 
-      // Listas de sugerencias para "Variable" y "Unidad"
-      const listaVariables = crear('datalist');
-      listaVariables.id = 'sugerencias-variable';
-      const listaUnidades = crear('datalist');
-      listaUnidades.id = 'sugerencias-unidad';
-      form.append(listaVariables, listaUnidades);
-      variable.setAttribute('list', listaVariables.id);
-      unidad.setAttribute('list', listaUnidades.id);
+      // Rellena el desplegable con las variables de la prueba elegida
+      function rellenarSelector() {
+        const datos = PRUEBAS_FATIGA[prueba.value];
+        selectorVariable.replaceChildren(new Option('— elige —', ''));
+        (datos ? datos.variables : []).forEach((v) =>
+          selectorVariable.append(new Option(v.variable + ' (' + v.unidad + ')', v.variable)));
+        selectorVariable.append(new Option('Otra (escribir)', OTRA));
+        // Ejemplos de unidades de esta prueba, como pista en la casilla
+        unidad.placeholder = datos
+          ? 'p. ej. ' + [...new Set(datos.variables.map((v) => v.unidad))].join(', ')
+          : '';
+      }
+
+      // Muestra la casilla de texto solo con "Otra (escribir)"
+      function mostrarCasilla(mostrar) {
+        variable.classList.toggle('oculto', !mostrar);
+      }
+
+      selectorVariable.addEventListener('change', () => {
+        const datos = PRUEBAS_FATIGA[prueba.value];
+        if (selectorVariable.value === OTRA) {
+          variable.value = '';
+          unidad.value = '';
+          mostrarCasilla(true);
+          variable.focus();
+        } else {
+          mostrarCasilla(false);
+          variable.value = selectorVariable.value;
+          const conocida = datos && datos.variables.find((v) => v.variable === variable.value);
+          unidad.value = conocida ? conocida.unidad : '';
+        }
+        actualizarComoVariable();
+      });
 
       prueba.addEventListener('change', () => {
         const datos = PRUEBAS_FATIGA[prueba.value];
-        listaVariables.replaceChildren();
-        listaUnidades.replaceChildren();
+        const escribiaOtra = selectorVariable.value === OTRA && variable.value !== '';
+        rellenarSelector();
         explicacion.classList.toggle('oculto', !datos);
-        // Si la variable era una sugerencia de OTRA prueba (p. ej. se
-        // eligio FAS y luego CMJ), la borramos para no guardar datos mezclados
-        const deEstaPrueba = datos && datos.variables.some((v) => v.variable === variable.value);
-        const sugerida = Object.values(PRUEBAS_FATIGA)
-          .some((d) => d.variables.some((v) => v.variable === variable.value));
-        if (sugerida && !deEstaPrueba) {
-          variable.value = '';
-          unidad.value = '';
-        }
-        if (!datos) return;
-        pintarExplicacion(explicacion, prueba.value, datos);
-        datos.variables.forEach((v) => listaVariables.append(new Option(v.variable)));
-        [...new Set(datos.variables.map((v) => v.unidad))]
-          .forEach((u) => listaUnidades.append(new Option(u)));
-        // La FAS solo tiene una variable: la rellenamos directamente
-        if (datos.variables.length === 1) {
+        if (datos) pintarExplicacion(explicacion, prueba.value, datos);
+
+        if (escribiaOtra) {
+          // Lo que habia escrito a mano se mantiene
+          selectorVariable.value = OTRA;
+        } else if (datos && datos.variables.length === 1) {
+          // La FAS solo tiene una variable: la elegimos directamente
+          selectorVariable.value = datos.variables[0].variable;
           variable.value = datos.variables[0].variable;
           unidad.value = datos.variables[0].unidad;
+          mostrarCasilla(false);
+        } else {
+          // Variables de otra prueba no sirven: empezamos de cero
+          variable.value = '';
+          unidad.value = '';
+          mostrarCasilla(false);
         }
-      });
-      prueba.addEventListener('change', actualizarComoVariable);
-
-      // Al elegir una variable conocida, se pone sola su unidad
-      variable.addEventListener('change', () => {
-        const datos = PRUEBAS_FATIGA[prueba.value];
-        const conocida = datos && datos.variables.find((v) => v.variable === variable.value);
-        if (conocida) unidad.value = conocida.unidad;
         actualizarComoVariable();
       });
+
+      rellenarSelector();
+      mostrarCasilla(false);
     }
 
 
