@@ -188,10 +188,19 @@
         ],
       },
       entrenador_equipo: {
-        titulo: 'Entrenadores de mis equipos',
+        titulo: 'Entrenadores de los equipos',
         ayuda: 'Esta lista se rellena sola al crear un equipo o unirse a uno '
           + 'en «Equipos».',
         campos: [],           // sin formulario: solo se consulta
+        // En vez de los identificadores (id_usuario, id_equipo) pedimos los
+        // nombres. "entrenador(nombre)" le dice a Supabase: sigue la clave
+        // foranea hasta la tabla entrenador y traeme su columna nombre.
+        consulta: 'entrenador(nombre), equipo(nombre)',
+        // Convierte cada fila recibida en las columnas que se ven
+        mostrar: (fila) => ({
+          Entrenador: fila.entrenador?.nombre ?? '',
+          Equipo: fila.equipo?.nombre ?? '',
+        }),
       },
       posicion: {
         titulo: 'Posiciones',
@@ -389,11 +398,15 @@
       const tabla = $('tabla-registros');
       tabla.replaceChildren();
 
-      const { data, error } = await db.from(tablaActual).select('*').limit(200);
+      // Por defecto pedimos todas las columnas ('*'); algunas tablas
+      // piden otras cosas (ver "consulta" en la PARTE 5).
+      const { data: filas, error } = await db.from(tablaActual)
+        .select(config.consulta || '*').limit(200);
       if (error) {
         mostrarMensaje('No se pudieron leer los registros: ' + error.message, true);
         return;
       }
+      const data = config.mostrar ? filas.map(config.mostrar) : filas;
       if (data.length === 0) {
         tabla.append(crear('caption', 'Todavía no hay registros (o no tienes acceso a ninguno).'));
         return;
