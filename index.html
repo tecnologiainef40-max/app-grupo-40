@@ -392,6 +392,21 @@
           { nombre: 'objetivos_individuales', etiqueta: 'Objetivos individuales', tipo: 'textoLargo' },
           { nombre: 'perfil_fisico', etiqueta: 'Perfil físico', tipo: 'textoLargo' },
         ],
+        // En la lista, el nombre del equipo y de la posicion en vez de sus
+        // numeros: Supabase sigue las claves foraneas id_equipo e
+        // id_posicion y trae el nombre de cada uno.
+        consulta: '*, equipo(nombre), posicion(nombre_posicion)',
+        mostrar: (fila) => ({
+          dni_jugador: fila.dni_jugador,
+          nombre: fila.nombre,
+          equipo: fila.equipo?.nombre ?? '',
+          posicion: fila.posicion?.nombre_posicion ?? '',
+          fnac: fila.fnac,
+          altura: fila.altura,
+          peso: fila.peso,
+          objetivos_individuales: fila.objetivos_individuales,
+          perfil_fisico: fila.perfil_fisico,
+        }),
       },
       lesion: {
         titulo: 'Lesiones',
