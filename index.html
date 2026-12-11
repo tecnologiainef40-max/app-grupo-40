@@ -521,6 +521,11 @@
       },
       medicion_fatiga: {
         titulo: 'Mediciones de fatiga',
+        ayuda: 'FAS es una medida SUBJETIVA: un cuestionario de 10 preguntas '
+          + 'sobre cómo se siente el jugador, cada una puntuada de 1 (nunca) a '
+          + '5 (siempre). En «Valor» se pone la suma de las 10 respuestas, de '
+          + '10 a 50 puntos. CMJ, LPT e IMTP son medidas OBJETIVAS: pruebas '
+          + 'físicas medidas con aparatos.',
         campos: [
           { nombre: 'id_registro', etiqueta: 'Registro (jugador · sesión)', tipo: 'ref', obligatorio: true,
             ref: { tabla: 'registro_sesion_jugador', valor: 'id_registro', texto: 'dni_jugador',
@@ -533,7 +538,7 @@
             // Lo que se VE al lado de cada abreviatura. En la base de datos
             // se sigue guardando solo la abreviatura (FAS, CMJ...).
             nombres: {
-              FAS: 'Escala de evaluación de la fatiga',
+              FAS: 'Escala de evaluación de la fatiga · cuestionario subjetivo',
               CMJ: 'Salto con contramovimiento',
               LPT: 'Transductor lineal de posición',
               IMTP: 'Tirón isométrico a medio muslo',
