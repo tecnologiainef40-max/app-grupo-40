@@ -10,40 +10,158 @@
        Solo cambian el aspecto; no hacen nada con los datos.
        ============================================================= -->
   <style>
-    body {
-      font-family: system-ui, sans-serif;
-      max-width: 1100px;
-      margin: 0 auto;
-      padding: 1rem;
-      background: #f5f6f8;
-      color: #222;
+    /* Colores generales. "--color" cambia segun el grupo de la tabla
+       elegida (azul, verde, naranja...): lo pone el JavaScript. */
+    :root {
+      --fondo: #eef2f7;
+      --texto: #1f2933;
+      --suave: #5f6b7a;
+      --borde: #dde3ea;
+      --marino: #12355b;
+      --color: #1e6fd9;
     }
-    h1 { margin-bottom: 0.2rem; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: var(--fondo);
+      color: var(--texto);
+    }
+    .contenido { max-width: 1200px; margin: 0 auto; padding: 1rem; }
+
+    /* Cabecera de colores con el nombre de la app */
+    header {
+      background: linear-gradient(120deg, #0b2545 0%, #12355b 35%, #1e6fd9 100%);
+      color: white;
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    header h1 { margin: 0; font-size: 1.8rem; letter-spacing: 0.5px; }
+    header h1 span { color: #fbbf24; }
+    header p { margin: 0.15rem 0 0; opacity: 0.85; font-size: 0.85rem; }
+    #usuario { display: flex; align-items: center; gap: 0.6rem; font-size: 0.9rem; }
+    #usuario button {
+      background: rgba(255, 255, 255, 0.15);
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.5);
+    }
+    #usuario button:hover { background: rgba(255, 255, 255, 0.3); }
+
+    /* Barra horizontal de pestanas, agrupadas por colores */
+    nav {
+      background: white;
+      border-bottom: 1px solid var(--borde);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+      position: sticky;      /* se queda arriba al bajar por la pagina */
+      top: 0;
+      z-index: 10;
+    }
+    #pestanas {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0.6rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.2rem;
+    }
+    /* En el movil la barra ocupa mucho: no la dejamos fija arriba */
+    @media (max-width: 700px) {
+      nav { position: static; }
+      header h1 { font-size: 1.5rem; }
+    }
+    .grupo { display: flex; align-items: center; flex-wrap: wrap; gap: 0.3rem; }
+    .grupo-nombre {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-right: 0.2rem;
+    }
+    .pestana {
+      margin: 0;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      background: white;
+      font-weight: 500;
+    }
+
+    /* Tarjetas blancas */
     section {
       background: white;
-      border: 1px solid #ddd;
-      border-radius: 8px;
-      padding: 1rem;
+      border: 1px solid var(--borde);
+      border-top: 4px solid var(--color);
+      border-radius: 12px;
+      padding: 1.1rem 1.3rem;
       margin: 1rem 0;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
     }
-    label { display: block; margin: 0.5rem 0 0.2rem; font-weight: 600; }
+    h2 { margin: 0 0 0.6rem; font-size: 1.25rem; color: var(--marino); }
+    .primeros-pasos { border-top-color: #f59e0b; }
+
+    /* Formularios: los campos se colocan en columnas */
+    form {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 0.4rem 1rem;
+      align-items: start;
+    }
+    form .ayuda, form .botones { grid-column: 1 / -1; }
+    label { display: block; margin: 0.3rem 0 0.25rem; font-weight: 600; font-size: 0.85rem; }
     input, select, textarea {
       width: 100%;
-      max-width: 420px;
-      padding: 0.4rem;
-      box-sizing: border-box;
+      padding: 0.5rem 0.6rem;
+      border: 1px solid #c9d2dc;
+      border-radius: 8px;
       font: inherit;
+      background: #fbfcfd;
     }
-    button { margin: 0.6rem 0.4rem 0 0; padding: 0.45rem 0.9rem; cursor: pointer; }
-    table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
-    th, td { border: 1px solid #ddd; padding: 0.35rem 0.5rem; text-align: left; }
-    th { background: #eef1f5; }
-    .tabla-scroll { overflow-x: auto; }
-    .oculto { display: none; }
-    .ayuda { color: #555; font-size: 0.9rem; }
-    #mensaje { padding: 0.6rem; border-radius: 6px; }
-    #mensaje.ok { background: #e3f6e8; color: #145a26; }
-    #mensaje.error { background: #fde8e8; color: #8a1c1c; }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid var(--color);
+      outline-offset: 0;
+      border-color: transparent;
+    }
+    button {
+      margin: 0.6rem 0.4rem 0 0;
+      padding: 0.5rem 1.1rem;
+      border-radius: 8px;
+      border: 1px solid var(--color);
+      background: var(--color);
+      color: white;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { filter: brightness(1.08); }
+    button.secundario { background: white; color: var(--color); }
+
+    /* Tabla de registros */
+    .tabla-scroll { overflow-x: auto; border-radius: 8px; border: 1px solid var(--borde); }
+    table { border-collapse: collapse; width: 100%; font-size: 0.88rem; }
+    th, td { padding: 0.5rem 0.7rem; text-align: left; border-bottom: 1px solid var(--borde); }
+    th {
+      background: var(--color);
+      color: white;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    tr:nth-child(even) td { background: #f7f9fb; }
+    tr:hover td { background: #eef4fd; }
+    caption { padding: 1rem; color: var(--suave); }
+
+    /* Pantalla de inicio de sesion */
+    #zona-login { max-width: 420px; margin: 2.5rem auto; }
+    #zona-login form { grid-template-columns: 1fr; }
+
+    .oculto { display: none !important; }
+    .ayuda { color: var(--suave); font-size: 0.88rem; margin: 0.2rem 0 0.6rem; }
+    #mensaje { padding: 0.7rem 1rem; border-radius: 8px; margin: 1rem 0 0; font-weight: 500; }
+    #mensaje.ok { background: #dcfce7; color: #14532d; border: 1px solid #86efac; }
+    #mensaje.error { background: #fee2e2; color: #7f1d1d; border: 1px solid #fca5a5; }
   </style>
 </head>
 <body>
@@ -52,9 +170,24 @@
        PARTE 2: ESTRUCTURA DE LA PAGINA (HTML)
        Cajas vacias que despues rellena el JavaScript.
        ============================================================= -->
-  <h1>VoleyPos</h1>
-  <p class="ayuda">Entrenamiento de voleibol · Grupo 40 · Jorge Seijo, David Valcarcel y Lucas Wünschmann</p>
+  <!-- Cabecera: nombre de la app y, con sesion, el usuario -->
+  <header>
+    <div>
+      <h1>Voley<span>Pos</span></h1>
+      <p>Entrenamiento de voleibol · Grupo 40 · Jorge Seijo, David Valcarcel y Lucas Wünschmann</p>
+    </div>
+    <div id="usuario" class="oculto">
+      <span id="usuario-actual"></span>
+      <button type="button" id="boton-salir">Cerrar sesión</button>
+    </div>
+  </header>
 
+  <!-- Barra de pestanas (una por tabla). La rellena el JavaScript. -->
+  <nav id="barra" class="oculto">
+    <div id="pestanas" role="tablist"></div>
+  </nav>
+
+  <div class="contenido">
   <!-- Mensajes de exito o error -->
   <p id="mensaje" class="oculto"></p>
 
@@ -62,30 +195,29 @@
   <section id="zona-login">
     <h2>Iniciar sesión</h2>
     <form id="form-login">
-      <label for="email">Email</label>
-      <input id="email" type="email" required autocomplete="email">
-      <label for="password">Contraseña</label>
-      <input id="password" type="password" required minlength="6" autocomplete="current-password">
-      <button type="submit">Entrar</button>
-      <button type="button" id="boton-registro">Crear cuenta</button>
+      <div>
+        <label for="email">Email</label>
+        <input id="email" type="email" required autocomplete="email">
+      </div>
+      <div>
+        <label for="password">Contraseña</label>
+        <input id="password" type="password" required minlength="6" autocomplete="current-password">
+      </div>
+      <div class="botones">
+        <button type="submit">Entrar</button>
+        <button type="button" id="boton-registro" class="secundario">Crear cuenta</button>
+      </div>
     </form>
   </section>
 
   <!-- 2b. La app (se ve si HAY sesion) -->
   <div id="zona-app" class="oculto">
-    <section>
-      <span id="usuario-actual"></span>
-      <button type="button" id="boton-salir">Cerrar sesión</button>
+    <section class="primeros-pasos">
       <p class="ayuda">
-        Primeros pasos: 1) rellena tu perfil en <b>Entrenadores</b>;
+        <b>Primeros pasos:</b> 1) rellena tu perfil en <b>Mi perfil</b>;
         2) en <b>Equipos</b>, crea un equipo o únete a uno con su código;
-        3) ya puedes usar el resto de tablas.
+        3) ya puedes usar el resto de pestañas.
       </p>
-    </section>
-
-    <section>
-      <label for="selector-tabla">Tabla</label>
-      <select id="selector-tabla"></select>
     </section>
 
     <section>
@@ -98,6 +230,7 @@
     <!-- Aqui van los formularios de la tabla elegida (uno o varios:
          en Equipos hay dos, "Crear un equipo" y "Unirse con un código") -->
     <div id="zona-formularios"></div>
+  </div>
   </div>
 
 
@@ -145,6 +278,38 @@
     // Las claves primarias automaticas (id_equipo, id_lesion...) NO van
     // en los formularios: las pone la base de datos.
     // ===============================================================
+    // Grupos de pestanas de la barra superior: nombre, color y tablas.
+    // "pestana" es el texto corto que se ve en cada pestana.
+    const GRUPOS = [
+      { nombre: 'Equipo', color: '#1e6fd9', tablas: [
+        { tabla: 'entrenador', pestana: 'Mi perfil' },
+        { tabla: 'equipo', pestana: 'Equipos' },
+        { tabla: 'entrenador_equipo', pestana: 'Entrenadores' },
+      ] },
+      { nombre: 'Jugadores', color: '#0f9d76', tablas: [
+        { tabla: 'jugador', pestana: 'Jugadores' },
+        { tabla: 'lesion', pestana: 'Lesiones' },
+        { tabla: 'posicion', pestana: 'Posiciones' },
+      ] },
+      { nombre: 'Planificación', color: '#e07a10', tablas: [
+        { tabla: 'microciclo_planificacion', pestana: 'Microciclos' },
+        { tabla: 'sesion_de_entrenamiento', pestana: 'Sesiones' },
+        { tabla: 'sesion_tarea', pestana: 'Tareas de cada sesión' },
+      ] },
+      { nombre: 'Biblioteca', color: '#7c3aed', tablas: [
+        { tabla: 'tarea_de_entrenamiento', pestana: 'Tareas' },
+        { tabla: 'tarea_posicion', pestana: 'Tareas por posición' },
+        { tabla: 'tarea_ejercicio', pestana: 'Ejercicios de cada tarea' },
+        { tabla: 'ejercicio_de_entrenamiento', pestana: 'Ejercicios' },
+        { tabla: 'ejercicio_pista', pestana: 'Pista' },
+        { tabla: 'ejercicio_gimnasio', pestana: 'Gimnasio' },
+      ] },
+      { nombre: 'Respuesta', color: '#d6336c', tablas: [
+        { tabla: 'registro_sesion_jugador', pestana: 'Registros tras la sesión' },
+        { tabla: 'medicion_fatiga', pestana: 'Fatiga' },
+      ] },
+    ];
+
     const TABLAS = {
       entrenador: {
         titulo: 'Entrenadores (mi perfil)',
@@ -499,12 +664,17 @@
           entrada.id = id;
           entrada.name = campo.nombre;
           entrada.required = !!campo.obligatorio;
-          form.append(etiqueta, entrada);
+          const caja = crear('div');       // etiqueta + campo juntos
+          caja.append(etiqueta, entrada);
+          form.append(caja);
         }
 
         const boton = crear('button', datosForm.boton || 'Guardar');
         boton.type = 'submit';
-        form.append(boton);
+        const botones = crear('div');
+        botones.className = 'botones';
+        botones.append(boton);
+        form.append(botones);
         // Al enviar, guardar() recibe tambien que formulario es
         form.addEventListener('submit', (evento) => guardar(evento, datosForm));
         seccion.append(form);
@@ -615,8 +785,10 @@
       usuario = sesion ? sesion.user : null;
       $('zona-login').classList.toggle('oculto', !!usuario);
       $('zona-app').classList.toggle('oculto', !usuario);
+      $('usuario').classList.toggle('oculto', !usuario);
+      $('barra').classList.toggle('oculto', !usuario);
       if (usuario) {
-        $('usuario-actual').textContent = 'Sesión iniciada como ' + usuario.email;
+        $('usuario-actual').textContent = usuario.email;
         await pintarFormularios();
         await cargarRegistros();
       }
@@ -625,17 +797,51 @@
 
     // ===============================================================
     // PARTE 11: ARRANQUE
-    // Rellena el selector de tablas y conecta botones con funciones.
+    // Crea las pestanas de colores y conecta botones con funciones.
     // ===============================================================
-    for (const nombre in TABLAS) {
-      $('selector-tabla').append(new Option(TABLAS[nombre].titulo, nombre));
+
+    // Marca la pestana elegida y pone el color de su grupo en la pagina
+    function marcarPestana() {
+      document.querySelectorAll('.pestana').forEach((boton) => {
+        const elegida = boton.dataset.tabla === tablaActual;
+        boton.setAttribute('aria-selected', elegida);
+        boton.style.background = elegida ? boton.dataset.color : 'white';
+        boton.style.color = elegida ? 'white' : boton.dataset.color;
+        if (elegida) document.documentElement.style.setProperty('--color', boton.dataset.color);
+      });
     }
-    $('selector-tabla').addEventListener('change', async (e) => {
-      tablaActual = e.target.value;
+
+    async function elegirTabla(nombre) {
+      tablaActual = nombre;
       $('mensaje').className = 'oculto';
+      marcarPestana();
       await pintarFormularios();
       await cargarRegistros();
-    });
+    }
+
+    for (const grupo of GRUPOS) {
+      const caja = crear('div');
+      caja.className = 'grupo';
+      const nombreGrupo = crear('span', grupo.nombre);
+      nombreGrupo.className = 'grupo-nombre';
+      nombreGrupo.style.color = grupo.color;
+      caja.append(nombreGrupo);
+      for (const { tabla, pestana } of grupo.tablas) {
+        const boton = crear('button', pestana);
+        boton.type = 'button';
+        boton.className = 'pestana';
+        boton.setAttribute('role', 'tab');
+        boton.title = TABLAS[tabla].titulo;   // texto completo al pasar el raton
+        boton.dataset.tabla = tabla;
+        boton.dataset.color = grupo.color;
+        boton.style.borderColor = grupo.color;
+        boton.style.color = grupo.color;
+        boton.addEventListener('click', () => elegirTabla(tabla));
+        caja.append(boton);
+      }
+      $('pestanas').append(caja);
+    }
+    marcarPestana();
     $('form-login').addEventListener('submit', entrar);
     $('boton-registro').addEventListener('click', registrarse);
     $('boton-salir').addEventListener('click', () => db.auth.signOut());

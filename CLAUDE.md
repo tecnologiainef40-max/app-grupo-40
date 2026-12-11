@@ -50,7 +50,7 @@ si el enlace ya se usó o caducó (cada enlace sirve una sola vez).
 
 ## Estructura de carpetas
 
-- `index.html` — la página: inicio de sesión, selector con las 17 tablas,
+- `index.html` — la página: inicio de sesión, barra de pestañas de colores con las 17 tablas (en 5 grupos),
   lista de registros y formulario para añadir uno. Todo en un archivo
   (HTML + CSS + JavaScript), sin compilación.
 - `docs/` — documentación, incluido el modelo entidad-relación
