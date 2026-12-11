@@ -397,7 +397,8 @@
         titulo: 'Lesiones',
         campos: [
           { nombre: 'dni_jugador', etiqueta: 'Jugador', tipo: 'ref', obligatorio: true,
-            ref: { tabla: 'jugador', valor: 'dni_jugador', texto: 'nombre' } },
+            ref: { tabla: 'jugador', valor: 'dni_jugador', texto: 'nombre',
+              columnaValor: 'DNI' } },   // en la lista: Jugador y, al lado, DNI
           { nombre: 'tipo_lesion', etiqueta: 'Tipo de lesión', tipo: 'texto', obligatorio: true },
           { nombre: 'zona_anatomica', etiqueta: 'Zona anatómica', tipo: 'texto' },
           { nombre: 'fecha_baja', etiqueta: 'Fecha de baja', tipo: 'fecha', obligatorio: true },
@@ -510,7 +511,8 @@
         titulo: 'Registros tras la sesión',
         campos: [
           { nombre: 'dni_jugador', etiqueta: 'Jugador', tipo: 'ref', obligatorio: true,
-            ref: { tabla: 'jugador', valor: 'dni_jugador', texto: 'nombre' } },
+            ref: { tabla: 'jugador', valor: 'dni_jugador', texto: 'nombre',
+              columnaValor: 'DNI' } },   // en la lista: Jugador y, al lado, DNI
           { nombre: 'id_sesion', etiqueta: 'Sesión (fecha)', tipo: 'ref', obligatorio: true,
             ref: { tabla: 'sesion_de_entrenamiento', valor: 'id_sesion', texto: 'fecha' } },
           { nombre: 'rpe_individual', etiqueta: 'RPE individual (0-10)', tipo: 'numero' },
@@ -522,9 +524,9 @@
         campos: [
           { nombre: 'id_registro', etiqueta: 'Registro (jugador · sesión)', tipo: 'ref', obligatorio: true,
             ref: { tabla: 'registro_sesion_jugador', valor: 'id_registro', texto: 'dni_jugador',
-              // "Ana López · 2026-12-01": jugador y fecha de la sesion
-              consulta: 'jugador(nombre), sesion_de_entrenamiento(fecha)',
-              formato: (r) => (r.jugador?.nombre ?? '') + ' · '
+              // "Ana López (12345678A) · 2026-12-01": jugador, DNI y fecha
+              consulta: 'dni_jugador, jugador(nombre), sesion_de_entrenamiento(fecha)',
+              formato: (r) => (r.jugador?.nombre ?? '') + ' (' + r.dni_jugador + ') · '
                 + (r.sesion_de_entrenamiento?.fecha ?? '') } },
           { nombre: 'tipo_prueba', etiqueta: 'Prueba', tipo: 'lista', obligatorio: true,
             opciones: ['FAS', 'CMJ', 'LPT', 'IMTP'] },
@@ -604,6 +606,12 @@
         resultado[titulo] = campo && campo.tipo === 'ref' && apuntada
           ? textoDeRef(campo.ref, apuntada)
           : fila[columna];
+        // Si el ref lo pide ("columnaValor"), se anade otra columna con el
+        // valor guardado. Asi en Lesiones sale "Jugador" y tambien "DNI",
+        // para distinguir a dos jugadores que se llamen igual.
+        if (campo && campo.tipo === 'ref' && campo.ref.columnaValor) {
+          resultado[campo.ref.columnaValor] = fila[columna];
+        }
       }
       return resultado;
     }
