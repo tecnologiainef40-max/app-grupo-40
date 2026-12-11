@@ -392,21 +392,6 @@
           { nombre: 'objetivos_individuales', etiqueta: 'Objetivos individuales', tipo: 'textoLargo' },
           { nombre: 'perfil_fisico', etiqueta: 'Perfil físico', tipo: 'textoLargo' },
         ],
-        // En la lista, el nombre del equipo y de la posicion en vez de sus
-        // numeros: Supabase sigue las claves foraneas id_equipo e
-        // id_posicion y trae el nombre de cada uno.
-        consulta: '*, equipo(nombre), posicion(nombre_posicion)',
-        mostrar: (fila) => ({
-          dni_jugador: fila.dni_jugador,
-          nombre: fila.nombre,
-          equipo: fila.equipo?.nombre ?? '',
-          posicion: fila.posicion?.nombre_posicion ?? '',
-          fnac: fila.fnac,
-          altura: fila.altura,
-          peso: fila.peso,
-          objetivos_individuales: fila.objetivos_individuales,
-          perfil_fisico: fila.perfil_fisico,
-        }),
       },
       lesion: {
         titulo: 'Lesiones',
@@ -436,8 +421,11 @@
       sesion_de_entrenamiento: {
         titulo: 'Sesiones',
         campos: [
-          { nombre: 'id_microciclo', etiqueta: 'Microciclo (semana)', tipo: 'ref', obligatorio: true,
-            ref: { tabla: 'microciclo_planificacion', valor: 'id_microciclo', texto: 'num_semana' } },
+          { nombre: 'id_microciclo', etiqueta: 'Microciclo', tipo: 'ref', obligatorio: true,
+            ref: { tabla: 'microciclo_planificacion', valor: 'id_microciclo', texto: 'num_semana',
+              // "Semana 3 · Senior A" en vez de solo el numero
+              consulta: 'num_semana, equipo(nombre)',
+              formato: (m) => 'Semana ' + m.num_semana + ' · ' + (m.equipo?.nombre ?? '') } },
           { nombre: 'fecha', etiqueta: 'Fecha', tipo: 'fecha', obligatorio: true },
           { nombre: 'hora', etiqueta: 'Hora', tipo: 'hora' },
           { nombre: 'duracion', etiqueta: 'Duración (min)', tipo: 'numero' },
@@ -532,8 +520,12 @@
       medicion_fatiga: {
         titulo: 'Mediciones de fatiga',
         campos: [
-          { nombre: 'id_registro', etiqueta: 'Registro (nº)', tipo: 'ref', obligatorio: true,
-            ref: { tabla: 'registro_sesion_jugador', valor: 'id_registro', texto: 'dni_jugador' } },
+          { nombre: 'id_registro', etiqueta: 'Registro (jugador · sesión)', tipo: 'ref', obligatorio: true,
+            ref: { tabla: 'registro_sesion_jugador', valor: 'id_registro', texto: 'dni_jugador',
+              // "Ana López · 2026-12-01": jugador y fecha de la sesion
+              consulta: 'jugador(nombre), sesion_de_entrenamiento(fecha)',
+              formato: (r) => (r.jugador?.nombre ?? '') + ' · '
+                + (r.sesion_de_entrenamiento?.fecha ?? '') } },
           { nombre: 'tipo_prueba', etiqueta: 'Prueba', tipo: 'lista', obligatorio: true,
             opciones: ['FAS', 'CMJ', 'LPT', 'IMTP'] },
           { nombre: 'variable', etiqueta: 'Variable (p. ej. altura, rsi_mod)', tipo: 'texto' },
@@ -577,31 +569,70 @@
     // db.from('tabla').select('*') pide todas las columnas. Gracias a
     // RLS, Supabase solo devuelve las filas que este usuario puede ver.
     // ===============================================================
+    // Texto que se ve para una fila de otra tabla (ref): su "formato"
+    // si lo tiene (p. ej. "Semana 3 · Senior A") o su columna "texto".
+    function textoDeRef(ref, fila) {
+      return ref.formato ? ref.formato(fila) : fila[ref.texto];
+    }
+
+    // Consulta automatica: todas las columnas ('*') y, por cada clave
+    // foranea del formulario (campo 'ref'), el nombre de la fila a la que
+    // apunta. Ejemplo en jugador:
+    //   *, ref_id_equipo:equipo(nombre), ref_id_posicion:posicion(nombre_posicion)
+    // "ref_id_equipo:" es un alias: el nombre con el que llega el dato.
+    function consultaConNombres(config) {
+      const refs = (config.campos || []).filter((c) => c.tipo === 'ref');
+      return ['*', ...refs.map((c) =>
+        'ref_' + c.nombre + ':' + c.ref.tabla + '(' + (c.ref.consulta || c.ref.texto) + ')')].join(',');
+    }
+
+    // Prepara una fila para verla: cada clave foranea se cambia por el
+    // nombre al que apunta y cada columna lleva la etiqueta del
+    // formulario ("Fecha de nacimiento" en vez de "fnac").
+    function filaConNombres(config, fila) {
+      const ocultas = config.ocultarColumnas || [];
+      const resultado = {};
+      for (const columna in fila) {
+        if (columna.startsWith('ref_') || ocultas.includes(columna)) continue;
+        const campo = (config.campos || []).find((c) => c.nombre === columna);
+        // Quitamos de la etiqueta las pistas entre parentesis que solo
+        // sirven para rellenar el formulario, como "(p. ej. cm)" o "(0-10)"
+        const titulo = campo
+          ? campo.etiqueta.replace(/\s*\((p\. ej\.|FAS:|0-)[^)]*\)/, '')
+          : columna;
+        const apuntada = fila['ref_' + columna];
+        resultado[titulo] = campo && campo.tipo === 'ref' && apuntada
+          ? textoDeRef(campo.ref, apuntada)
+          : fila[columna];
+      }
+      return resultado;
+    }
+
     async function cargarRegistros() {
       const turno = ++turnoLista;
       const config = TABLAS[tablaActual];
       $('titulo-lista').textContent = config.titulo;
       const tabla = $('tabla-registros');
 
-      // Por defecto pedimos todas las columnas ('*'); algunas tablas
-      // piden otras cosas (ver "consulta" en la PARTE 5).
+      // Algunas tablas tienen su propia "consulta" (PARTE 5); las demas
+      // usan la automatica, que trae los nombres de las claves foraneas.
       const { data: filas, error } = await db.from(tablaActual)
-        .select(config.consulta || '*').limit(200);
+        .select(config.consulta || consultaConNombres(config)).limit(200);
       if (turno !== turnoLista) return;   // ya hay una peticion mas nueva
       tabla.replaceChildren();            // vaciamos justo antes de pintar
       if (error) {
         mostrarMensaje('No se pudieron leer los registros: ' + error.message, true);
         return;
       }
-      const data = config.mostrar ? filas.map(config.mostrar) : filas;
+      const data = filas.map((fila) =>
+        config.mostrar ? config.mostrar(fila) : filaConNombres(config, fila));
       if (data.length === 0) {
         tabla.append(crear('caption', 'Todavía no hay registros (o no tienes acceso a ninguno).'));
         return;
       }
 
       // Cabecera: los nombres de las columnas de la primera fila
-      const ocultas = config.ocultarColumnas || [];
-      const columnas = Object.keys(data[0]).filter((col) => !ocultas.includes(col));
+      const columnas = Object.keys(data[0]);
       const filaCabecera = crear('tr');
       columnas.forEach((col) => filaCabecera.append(crear('th', col)));
       tabla.append(filaCabecera);
@@ -661,11 +692,11 @@
             if (campo.tipo === 'lista') {
               campo.opciones.forEach((op) => entrada.append(new Option(op, op)));
             } else {
-              const { tabla, valor, texto } = campo.ref;
-              const { data, error } = await db.from(tabla).select(valor + ',' + texto);
+              const { tabla, valor, texto, consulta } = campo.ref;
+              const { data, error } = await db.from(tabla).select(valor + ',' + (consulta || texto));
               if (error) mostrarMensaje('No se pudo cargar ' + tabla + ': ' + error.message, true);
               (data || []).forEach((fila) =>
-                entrada.append(new Option(fila[valor] + ' — ' + fila[texto], fila[valor])));
+                entrada.append(new Option(fila[valor] + ' — ' + textoDeRef(campo.ref, fila), fila[valor])));
             }
           } else if (campo.tipo === 'textoLargo') {
             entrada = crear('textarea');
