@@ -157,6 +157,15 @@
     #zona-login { max-width: 420px; margin: 2.5rem auto; }
     #zona-login form { grid-template-columns: 1fr; }
 
+    .explicacion-prueba {
+      grid-column: 1 / -1;
+      margin: 0.4rem 0 0;
+      padding: 0.6rem 0.8rem;
+      border-left: 4px solid var(--color);
+      background: #fdf2f6;
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
     .oculto { display: none !important; }
     .ayuda { color: var(--suave); font-size: 0.88rem; margin: 0.2rem 0 0.6rem; }
     #mensaje { padding: 0.7rem 1rem; border-radius: 8px; margin: 1rem 0 0; font-weight: 500; }
@@ -521,11 +530,14 @@
       },
       medicion_fatiga: {
         titulo: 'Mediciones de fatiga',
-        ayuda: 'FAS es una medida SUBJETIVA: un cuestionario de 10 preguntas '
-          + 'sobre cómo se siente el jugador, cada una puntuada de 1 (nunca) a '
-          + '5 (siempre). En «Valor» se pone la suma de las 10 respuestas, de '
-          + '10 a 50 puntos. CMJ, LPT e IMTP son medidas OBJETIVAS: pruebas '
-          + 'físicas medidas con aparatos.',
+        ayuda: 'FAS es una medida SUBJETIVA (un cuestionario). CMJ, LPT e IMTP '
+          + 'son medidas OBJETIVAS: pruebas físicas medidas con aparatos. Elige '
+          + 'una prueba para ver cómo se mide y qué variables y unidades usar. '
+          + 'Para ver si hay fatiga, compara el valor con el habitual del '
+          + 'jugador cuando está descansado.',
+        // Al crear el formulario se llama a esta funcion (PARTE 8b):
+        // explica la prueba elegida y propone variables y unidades.
+        alCrearFormulario: (form) => prepararFormularioFatiga(form),
         campos: [
           { nombre: 'id_registro', etiqueta: 'Registro (jugador · sesión)', tipo: 'ref', obligatorio: true,
             ref: { tabla: 'registro_sesion_jugador', valor: 'id_registro', texto: 'dni_jugador',
@@ -543,9 +555,54 @@
               LPT: 'Transductor lineal de posición',
               IMTP: 'Tirón isométrico a medio muslo',
             } },
-          { nombre: 'variable', etiqueta: 'Variable (p. ej. altura, rsi_mod)', tipo: 'texto' },
+          { nombre: 'variable', etiqueta: 'Variable', tipo: 'texto' },
           { nombre: 'valor', etiqueta: 'Valor (FAS: 10-50)', tipo: 'numero', obligatorio: true },
-          { nombre: 'unidad', etiqueta: 'Unidad (p. ej. puntos, cm)', tipo: 'texto' },
+          { nombre: 'unidad', etiqueta: 'Unidad', tipo: 'texto' },
+        ],
+      },
+    };
+
+    // Como se mide cada prueba de fatiga y que variables (con su unidad)
+    // se suelen apuntar. Lo usa prepararFormularioFatiga() (PARTE 8b).
+    const PRUEBAS_FATIGA = {
+      FAS: {
+        explicacion: 'Cuestionario SUBJETIVO: 10 preguntas sobre cómo se siente '
+          + 'el jugador, cada una puntuada de 1 (nunca) a 5 (siempre). En «Valor» '
+          + 'pon la suma de las 10 respuestas (de 10 a 50). Cuanto más alta, más fatiga.',
+        variables: [{ variable: 'puntuación total', unidad: 'puntos' }],
+      },
+      CMJ: {
+        explicacion: 'Salto vertical máximo, con las manos en la cintura, bajando '
+          + 'rápido antes de saltar. Se mide con una plataforma de contacto o de '
+          + 'fuerza, o con una app de móvil. Haz 2-3 saltos y apunta el mejor o la '
+          + 'media. Si salta menos de lo habitual, hay fatiga.',
+        variables: [
+          { variable: 'altura', unidad: 'cm' },
+          { variable: 'RSI-mod', unidad: 'm/s' },
+          { variable: 'potencia pico', unidad: 'W' },
+        ],
+      },
+      LPT: {
+        explicacion: 'El LPT es un aparato con un cable que se engancha a la barra '
+          + 'y mide su velocidad. El jugador hace un ejercicio (p. ej. sentadilla) '
+          + 'a máxima velocidad y siempre con la misma carga. Apunta el ejercicio y '
+          + 'el peso en «Variable» (p. ej. «velocidad media sentadilla 60 kg»). Si '
+          + 'mueve el mismo peso más despacio de lo habitual, hay fatiga.',
+        variables: [
+          { variable: 'velocidad media', unidad: 'm/s' },
+          { variable: 'velocidad pico', unidad: 'm/s' },
+          { variable: 'potencia media', unidad: 'W' },
+        ],
+      },
+      IMTP: {
+        explicacion: 'Sobre una plataforma de fuerza, el jugador tira con toda su '
+          + 'fuerza de una barra fija a la altura de la mitad del muslo, durante '
+          + '3-5 segundos (isométrico: hace fuerza sin que haya movimiento). Si '
+          + 'aplica menos fuerza, o la alcanza más lento, que lo habitual, hay fatiga.',
+        variables: [
+          { variable: 'fuerza pico', unidad: 'N' },
+          { variable: 'fuerza pico relativa', unidad: 'N/kg' },
+          { variable: 'RFD (tasa de desarrollo de la fuerza)', unidad: 'N/s' },
         ],
       },
     };
@@ -755,10 +812,71 @@
         form.append(botones);
         // Al enviar, guardar() recibe tambien que formulario es
         form.addEventListener('submit', (evento) => guardar(evento, datosForm));
+        if (datosForm.alCrearFormulario) datosForm.alCrearFormulario(form);
         seccion.append(form);
       }
       if (turno !== turnoFormularios) return;   // ya hay una peticion mas nueva
       zona.replaceChildren(...secciones);
+    }
+
+
+    // ===============================================================
+    // PARTE 8b: AYUDA DEL FORMULARIO DE FATIGA
+    // Al elegir una prueba: explica como se mide y propone sus variables
+    // y unidades. Las propuestas usan un <datalist>: una lista de
+    // sugerencias que aparece al escribir, pero se puede poner otra cosa.
+    // ===============================================================
+    function prepararFormularioFatiga(form) {
+      const prueba = form.elements.tipo_prueba;
+      const variable = form.elements.variable;
+      const unidad = form.elements.unidad;
+
+      // Caja donde se explica la prueba elegida (debajo de los campos)
+      const explicacion = crear('p');
+      explicacion.className = 'explicacion-prueba oculto';
+      form.querySelector('.botones').before(explicacion);
+
+      // Listas de sugerencias para "Variable" y "Unidad"
+      const listaVariables = crear('datalist');
+      listaVariables.id = 'sugerencias-variable';
+      const listaUnidades = crear('datalist');
+      listaUnidades.id = 'sugerencias-unidad';
+      form.append(listaVariables, listaUnidades);
+      variable.setAttribute('list', listaVariables.id);
+      unidad.setAttribute('list', listaUnidades.id);
+
+      prueba.addEventListener('change', () => {
+        const datos = PRUEBAS_FATIGA[prueba.value];
+        listaVariables.replaceChildren();
+        listaUnidades.replaceChildren();
+        explicacion.classList.toggle('oculto', !datos);
+        // Si la variable era una sugerencia de OTRA prueba (p. ej. se
+        // eligio FAS y luego CMJ), la borramos para no guardar datos mezclados
+        const deEstaPrueba = datos && datos.variables.some((v) => v.variable === variable.value);
+        const sugerida = Object.values(PRUEBAS_FATIGA)
+          .some((d) => d.variables.some((v) => v.variable === variable.value));
+        if (sugerida && !deEstaPrueba) {
+          variable.value = '';
+          unidad.value = '';
+        }
+        if (!datos) return;
+        explicacion.textContent = prueba.value + ': ' + datos.explicacion;
+        datos.variables.forEach((v) => listaVariables.append(new Option(v.variable)));
+        [...new Set(datos.variables.map((v) => v.unidad))]
+          .forEach((u) => listaUnidades.append(new Option(u)));
+        // La FAS solo tiene una variable: la rellenamos directamente
+        if (datos.variables.length === 1) {
+          variable.value = datos.variables[0].variable;
+          unidad.value = datos.variables[0].unidad;
+        }
+      });
+
+      // Al elegir una variable conocida, se pone sola su unidad
+      variable.addEventListener('change', () => {
+        const datos = PRUEBAS_FATIGA[prueba.value];
+        const conocida = datos && datos.variables.find((v) => v.variable === variable.value);
+        if (conocida) unidad.value = conocida.unidad;
+      });
     }
 
 
