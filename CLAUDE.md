@@ -121,8 +121,13 @@ nunca se editan las que ya están aplicadas.
   jugador y sesión.
 - `medicion_fatiga` — mediciones de fatiga de cada registro, 1:N. Cada
   una indica la prueba (`FAS`, `CMJ`, `LPT` o `IMTP`), qué se mide
-  (`variable`, p. ej. altura o RSI-mod), el `valor` y la `unidad`. La FAS
-  solo admite valores de 10 a 50.
+  (`variable`, p. ej. altura o RSI-mod), el `valor` y la `unidad`.
+  - **FAS** (Escala de evaluación de la fatiga) es **subjetiva**: un
+    cuestionario de 10 preguntas puntuadas de 1 a 5; el `valor` es la suma,
+    por eso solo admite de 10 a 50.
+  - **CMJ** (salto con contramovimiento), **LPT** (transductor lineal de
+    posición) e **IMTP** (tirón isométrico a medio muslo) son **objetivas**:
+    pruebas físicas medidas con aparatos.
 
 ### Cómo leer el diagrama EC y pasarlo a tablas
 
