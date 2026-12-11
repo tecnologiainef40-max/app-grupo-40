@@ -166,6 +166,11 @@
       border-radius: 6px;
       font-size: 0.9rem;
     }
+    .explicacion-prueba p { margin: 0 0 0.4rem; }
+    .explicacion-prueba summary { cursor: pointer; font-weight: 600; color: var(--color); }
+    .explicacion-prueba ol { margin: 0.4rem 0; padding-left: 1.4rem; }
+    .explicacion-prueba li { margin: 0.2rem 0; }
+    .explicacion-prueba .consejo { font-style: italic; color: var(--suave); margin-top: 0.5rem; }
     .oculto { display: none !important; }
     .ayuda { color: var(--suave); font-size: 0.88rem; margin: 0.2rem 0 0.6rem; }
     #mensaje { padding: 0.7rem 1rem; border-radius: 8px; margin: 1rem 0 0; font-weight: 500; }
@@ -570,6 +575,34 @@
           + 'el jugador, cada una puntuada de 1 (nunca) a 5 (siempre). En «Valor» '
           + 'pon la suma de las 10 respuestas (de 10 a 50). Cuanto más alta, más fatiga.',
         variables: [{ variable: 'puntuación total', unidad: 'puntos' }],
+        // Pasos para hacer la prueba al jugador
+        protocolo: [
+          'Pásalo siempre en el mismo momento (por ejemplo, antes de entrenar) '
+            + 'y en un sitio tranquilo, en papel o en el móvil.',
+          'El jugador contesta solo y con sinceridad, pensando en cómo se ha '
+            + 'sentido estos días. Nadie le sugiere respuestas.',
+          'Cada pregunta se puntúa: 1 = nunca, 2 = a veces, 3 = con regularidad, '
+            + '4 = a menudo, 5 = siempre.',
+          'Las preguntas 4 y 10 son positivas y se puntúan AL REVÉS: '
+            + '1→5, 2→4, 3→3, 4→2, 5→1.',
+          'Suma las 10 puntuaciones (ya con la 4 y la 10 dadas la vuelta) y '
+            + 'apunta el total en «Valor». Orientativo: a partir de unos 22 '
+            + 'puntos hay fatiga; a partir de unos 35, fatiga alta.',
+        ],
+        // Las 10 preguntas (traduccion propia del cuestionario FAS; si en
+        // clase teneis la version validada en castellano, usad esa)
+        preguntas: [
+          'Me molesta la fatiga.',
+          'Me canso muy rápido.',
+          'No hago mucho durante el día.',
+          'Tengo suficiente energía para mi día a día. (al revés)',
+          'Físicamente, me siento agotado.',
+          'Me cuesta empezar las cosas.',
+          'Me cuesta pensar con claridad.',
+          'No tengo ganas de hacer nada.',
+          'Mentalmente, me siento agotado.',
+          'Cuando hago algo, puedo concentrarme bastante bien. (al revés)',
+        ],
       },
       CMJ: {
         explicacion: 'Salto vertical máximo, con las manos en la cintura, bajando '
@@ -580,6 +613,21 @@
           { variable: 'altura', unidad: 'cm' },
           { variable: 'RSI-mod', unidad: 'm/s' },
           { variable: 'potencia pico', unidad: 'W' },
+        ],
+        protocolo: [
+          'Calentamiento corto y siempre igual: 5-10 min de movilidad y 2-3 '
+            + 'saltos suaves.',
+          'El jugador se pone de pie y quieto sobre la plataforma (o delante del '
+            + 'móvil), con las MANOS EN LA CINTURA durante todo el salto.',
+          'Baja rápido flexionando las rodillas (más o menos hasta 90°) y, sin '
+            + 'pararse abajo, salta lo más alto que pueda.',
+          'En el aire mantiene las piernas estiradas (sin encoger las rodillas) '
+            + 'y cae en el mismo sitio, con las puntas de los pies primero.',
+          'Haz 3 saltos con 30-60 segundos de descanso entre ellos.',
+          'Repite el salto si quita las manos de la cintura, encoge las piernas '
+            + 'o cae fuera del sitio: ese salto no vale.',
+          'Apunta el mejor salto o la media de los 3 (elegid uno y usad siempre '
+            + 'el mismo).',
         ],
       },
       LPT: {
@@ -593,6 +641,20 @@
           { variable: 'velocidad pico', unidad: 'm/s' },
           { variable: 'potencia media', unidad: 'W' },
         ],
+        protocolo: [
+          'Calentamiento general y 1-2 series suaves del ejercicio con poco peso.',
+          'Engancha el cable del transductor a la barra, cerca de una mano, de '
+            + 'forma que el cable quede vertical. Comprueba que el aparato o la '
+            + 'app registran el movimiento.',
+          'Usa siempre el mismo ejercicio y el mismo peso (por ejemplo, '
+            + 'sentadilla con 60 kg), para poder comparar un día con otro.',
+          'El jugador baja controlado y sube lo MÁS RÁPIDO posible en cada '
+            + 'repetición, con la misma técnica y profundidad.',
+          'Haz 2-3 repeticiones. Si hay varias series, descansa 2-3 minutos '
+            + 'entre ellas.',
+          'Apunta la mejor repetición o la media (siempre el mismo criterio), '
+            + 'con el ejercicio y el peso en «Variable».',
+        ],
       },
       IMTP: {
         explicacion: 'Sobre una plataforma de fuerza, el jugador tira con toda su '
@@ -604,8 +666,31 @@
           { variable: 'fuerza pico relativa', unidad: 'N/kg' },
           { variable: 'RFD (tasa de desarrollo de la fuerza)', unidad: 'N/s' },
         ],
+        protocolo: [
+          'Calentamiento general y 2-3 tirones suaves de 3 segundos, cada uno '
+            + 'algo más fuerte (más o menos al 50 %, 75 % y 90 %).',
+          'Coloca la barra a la altura de la mitad del muslo (entre rodilla y '
+            + 'cadera), con las rodillas y la cadera algo flexionadas y la espalda '
+            + 'recta. Apunta la altura de la barra para repetirla siempre igual.',
+          'El jugador se pone sobre la plataforma con los pies a la anchura de '
+            + 'la cadera y agarra fuerte la barra (con correas si se le resbala).',
+          'Antes de empezar, se queda quieto con una tensión ligera durante 1-2 '
+            + 'segundos, sin tirones previos.',
+          'A la señal («¡ya!»), tira lo más FUERTE y RÁPIDO posible durante 3-5 '
+            + 'segundos, empujando el suelo con los pies. Anímalo en voz alta.',
+          'Haz 2-3 intentos con 1-2 minutos de descanso. Repite el intento si se '
+            + 'movió o dio un tirón antes de la señal.',
+          'Apunta el mejor intento.',
+        ],
       },
     };
+
+    // Consejos que valen para todas las pruebas
+    const CONSEJOS_PRUEBAS = 'Para todas las pruebas: hazlas siempre en las '
+      + 'mismas condiciones (misma hora, mismo calentamiento, antes del '
+      + 'entrenamiento y con el mismo aparato). Mide a cada jugador varias '
+      + 'veces cuando esté descansado para conocer su valor habitual: la '
+      + 'fatiga se ve al compararlo con ese valor, no con el de otros jugadores.';
 
 
     // ===============================================================
@@ -826,13 +911,35 @@
     // y unidades. Las propuestas usan un <datalist>: una lista de
     // sugerencias que aparece al escribir, pero se puede poner otra cosa.
     // ===============================================================
+    // Rellena la caja de explicacion: resumen, pasos para hacer la prueba
+    // (en un desplegable <details> que se abre al pulsarlo), las preguntas
+    // del cuestionario si las hay, y los consejos generales.
+    function pintarExplicacion(caja, nombre, datos) {
+      const resumen = crear('p', nombre + ': ' + datos.explicacion);
+      const pasos = crear('details');
+      pasos.append(crear('summary', 'Cómo realizar la prueba ' + nombre + ' (paso a paso)'));
+      const lista = crear('ol');
+      datos.protocolo.forEach((paso) => lista.append(crear('li', paso)));
+      pasos.append(lista);
+      if (datos.preguntas) {
+        pasos.append(crear('p', 'Preguntas del cuestionario:'));
+        const listaPreguntas = crear('ol');
+        datos.preguntas.forEach((pregunta) => listaPreguntas.append(crear('li', pregunta)));
+        pasos.append(listaPreguntas);
+      }
+      const consejos = crear('p', CONSEJOS_PRUEBAS);
+      consejos.className = 'consejo';
+      pasos.append(consejos);
+      caja.replaceChildren(resumen, pasos);
+    }
+
     function prepararFormularioFatiga(form) {
       const prueba = form.elements.tipo_prueba;
       const variable = form.elements.variable;
       const unidad = form.elements.unidad;
 
       // Caja donde se explica la prueba elegida (debajo de los campos)
-      const explicacion = crear('p');
+      const explicacion = crear('div');
       explicacion.className = 'explicacion-prueba oculto';
       form.querySelector('.botones').before(explicacion);
 
@@ -860,7 +967,7 @@
           unidad.value = '';
         }
         if (!datos) return;
-        explicacion.textContent = prueba.value + ': ' + datos.explicacion;
+        pintarExplicacion(explicacion, prueba.value, datos);
         datos.variables.forEach((v) => listaVariables.append(new Option(v.variable)));
         [...new Set(datos.variables.map((v) => v.unidad))]
           .forEach((u) => listaUnidades.append(new Option(u)));
